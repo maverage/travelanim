@@ -1375,7 +1375,7 @@
       "mode": "Plane",
       "vehicleId": "airliner",
       "caption": "",
-      "flightNumber": "",
+      "flightNumber": "CZ8080",
       "duration": 4.0
     },
     {
@@ -1450,21 +1450,21 @@
       "mode": "Plane",
       "vehicleId": "airliner",
       "caption": "",
-      "flightNumber": "",
+      "flightNumber": "CZ325",
       "duration": 6.0
     },
     {
       "mode": "Plane",
       "vehicleId": "airliner",
       "caption": "",
-      "flightNumber": "",
+      "flightNumber": "VA935",
       "duration": 3.0
     },
     {
       "mode": "Plane",
       "vehicleId": "airliner",
       "caption": "",
-      "flightNumber": "",
+      "flightNumber": "VA466",
       "duration": 4.5
     },
     {
@@ -1643,14 +1643,14 @@
       "mode": "Plane",
       "vehicleId": "airliner",
       "caption": "",
-      "flightNumber": "",
+      "flightNumber": "EK421",
       "duration": 6.0
     },
     {
       "mode": "Plane",
       "vehicleId": "airliner",
       "caption": "",
-      "flightNumber": "",
+      "flightNumber": "EK45",
       "duration": 5.0
     },
     {
