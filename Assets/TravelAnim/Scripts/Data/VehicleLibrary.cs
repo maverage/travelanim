@@ -17,6 +17,14 @@ namespace TravelAnim
 		public float length = 1;
 	}
 
+	/// <summary>Repaints one palette swatch: the gradient swatch containing <see cref="from"/> is shaded in <see cref="to"/>.</summary>
+	[System.Serializable]
+	public class VehicleRecolor
+	{
+		public string from = "";
+		public string to = "";
+	}
+
 	[System.Serializable]
 	public class VehicleDef
 	{
@@ -33,6 +41,8 @@ namespace TravelAnim
 		public float gap = 0.04f;
 		/// <summary>Optional tint applied to all materials (hex).</summary>
 		public string tint = "";
+		/// <summary>Optional palette repaints, e.g. a white ICE from the blue bullet-train model.</summary>
+		public List<VehicleRecolor> recolor = new List<VehicleRecolor>();
 		public List<VehiclePart> parts = new List<VehiclePart>();
 		public string credit = "";
 	}
@@ -143,7 +153,7 @@ namespace TravelAnim
 				}
 				else
 				{
-					var (mesh, materials) = GetModel(part.model, tint);
+					var (mesh, materials) = GetModel(part.model, tint, def.recolor);
 					if (mesh != null)
 					{
 						model.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -163,9 +173,17 @@ namespace TravelAnim
 			return inst;
 		}
 
-		(Mesh, Material[]) GetModel(string name, Color tint)
+		static string RecolorKey(List<VehicleRecolor> rules)
 		{
-			string key = name + "|" + ColorUtility.ToHtmlStringRGB(tint);
+			if (rules == null || rules.Count == 0) return "";
+			var sb = new System.Text.StringBuilder();
+			foreach (var r in rules) sb.Append(r.from).Append('>').Append(r.to).Append(';');
+			return sb.ToString();
+		}
+
+		(Mesh, Material[]) GetModel(string name, Color tint, List<VehicleRecolor> recolor)
+		{
+			string key = name + "|" + ColorUtility.ToHtmlStringRGB(tint) + "|" + RecolorKey(recolor);
 			if (models.TryGetValue(key, out var cached)) return cached;
 
 			Mesh mesh = null;
@@ -188,7 +206,7 @@ namespace TravelAnim
 						m.color = c * tint;
 						if (om != null && !string.IsNullOrEmpty(om.diffuseTexture))
 						{
-							var tex = GetTexture(om.diffuseTexture);
+							var tex = GetTexture(om.diffuseTexture, recolor);
 							if (tex != null) m.mainTexture = tex;
 						}
 						mats[i] = m;
@@ -207,6 +225,62 @@ namespace TravelAnim
 			models[key] = (mesh, mats);
 			return (mesh, mats);
 		}
+
+		Texture2D GetTexture(string file, List<VehicleRecolor> recolor)
+		{
+			string key = RecolorKey(recolor);
+			if (key.Length == 0) return GetTexture(file);
+			if (textures.TryGetValue(file + "|" + key, out var painted)) return painted;
+			var source = GetTexture(file);
+			painted = source != null ? Recolor(source, recolor) : null;
+			textures[file + "|" + key] = painted;
+			return painted;
+		}
+
+		/// <summary>
+		/// Floods each swatch from pixels matching "from" (within 3/255) across neighbour steps of
+		/// at most 6/255, then shades "to" by the luminance ratio. Mirrors recolour() in Tools/preview/render.py.
+		/// </summary>
+		static Texture2D Recolor(Texture2D source, List<VehicleRecolor> rules)
+		{
+			int w = source.width, h = source.height;
+			Color32[] src = source.GetPixels32(), dst = (Color32[])src.Clone();
+			foreach (var rule in rules)
+			{
+				if (!ColorUtility.TryParseHtmlString(rule.from, out var fromC) || !ColorUtility.TryParseHtmlString(rule.to, out var toC)) continue;
+				Color32 from = fromC, to = toC;
+				var mask = new bool[w * h];
+				var queue = new Queue<int>();
+				for (int i = 0; i < src.Length; i++)
+					if (Diff(src[i], from) <= 3) { mask[i] = true; queue.Enqueue(i); }
+				while (queue.Count > 0)
+				{
+					int i = queue.Dequeue(), x = i % w, y = i / w;
+					for (int n = 0; n < 4; n++)
+					{
+						int nx = x + (n == 0 ? 1 : n == 1 ? -1 : 0), ny = y + (n == 2 ? 1 : n == 3 ? -1 : 0);
+						if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+						int j = ny * w + nx;
+						if (!mask[j] && Diff(src[i], src[j]) <= 6) { mask[j] = true; queue.Enqueue(j); }
+					}
+				}
+				float lumFrom = Mathf.Max(1f, Lum(from));
+				for (int i = 0; i < src.Length; i++)
+				{
+					if (!mask[i]) continue;
+					float k = Mathf.Clamp(Lum(src[i]) / lumFrom, 0, 1.4f);
+					dst[i] = new Color32((byte)Mathf.Clamp(to.r * k, 0, 255), (byte)Mathf.Clamp(to.g * k, 0, 255),
+						(byte)Mathf.Clamp(to.b * k, 0, 255), src[i].a);
+				}
+			}
+			var t = new Texture2D(w, h, TextureFormat.RGBA32, true) { name = source.name + " recolored", filterMode = source.filterMode, wrapMode = source.wrapMode };
+			t.SetPixels32(dst);
+			t.Apply(true);
+			return t;
+		}
+
+		static int Diff(Color32 a, Color32 b) => Mathf.Max(Mathf.Abs(a.r - b.r), Mathf.Max(Mathf.Abs(a.g - b.g), Mathf.Abs(a.b - b.b)));
+		static float Lum(Color32 c) => .299f * c.r + .587f * c.g + .114f * c.b;
 
 		Texture2D GetTexture(string file)
 		{

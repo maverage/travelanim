@@ -71,6 +71,14 @@
       "lon": 105.362
     },
     {
+      "name": "Lũng Cú",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 23.3638,
+      "lon": 105.3165,
+      "labelSubtitle": "Flag tower at the Chinese border"
+    },
+    {
       "name": "Yên Minh",
       "country": "Vietnam",
       "countryCode": "VN",
@@ -620,13 +628,55 @@
       "mode": "Motorbike",
       "vehicleId": "motorbike",
       "caption": "",
-      "duration": 2.5,
+      "duration": 2.0,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
       "path": [
         {
           "lat": 23.279,
           "lon": 105.362
+        },
+        {
+          "lat": 23.3,
+          "lon": 105.338
+        },
+        {
+          "lat": 23.322,
+          "lon": 105.323
+        },
+        {
+          "lat": 23.345,
+          "lon": 105.319
+        },
+        {
+          "lat": 23.3638,
+          "lon": 105.3165
+        }
+      ]
+    },
+    {
+      "mode": "Motorbike",
+      "vehicleId": "motorbike",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 23.3638,
+          "lon": 105.3165
+        },
+        {
+          "lat": 23.342,
+          "lon": 105.301
+        },
+        {
+          "lat": 23.312,
+          "lon": 105.282
+        },
+        {
+          "lat": 23.272,
+          "lon": 105.257
         },
         {
           "lat": 23.245,

@@ -158,7 +158,36 @@ def ease(t):
     return t * t / .2952 if t < .18 else 1 - (1 - t) ** 2 / .2952 if t > .82 else (t - .09) / .82
 
 
-def load_obj(folder, mid):
+def recolour(tex, rules):
+    """Repaint palette swatches: each rule {"from", "to"} floods the gradient swatch
+    that contains the "from" colour and shades "to" like the original (same as Unity)."""
+    if not rules:
+        return tex
+    rgb = (tex * 255).astype(np.float32)
+    out = rgb.copy()
+    h, w, _ = rgb.shape
+    for rule in rules:
+        src, dst = np.array(hex_rgb(rule['from']), np.float32), np.array(hex_rgb(rule['to']), np.float32)
+        seed = np.max(np.abs(rgb - src), axis=2) <= 3
+        mask = seed.copy()
+        step_x = np.max(np.abs(np.diff(rgb, axis=1)), axis=2) <= 6
+        step_y = np.max(np.abs(np.diff(rgb, axis=0)), axis=2) <= 6
+        while True:
+            grow = mask.copy()
+            grow[:, 1:] |= mask[:, :-1] & step_x
+            grow[:, :-1] |= mask[:, 1:] & step_x
+            grow[1:] |= mask[:-1] & step_y
+            grow[:-1] |= mask[1:] & step_y
+            if (grow == mask).all():
+                break
+            mask = grow
+        lum = lambda c: c @ np.array([.299, .587, .114], np.float32)  # noqa: E731
+        shade = np.clip(lum(rgb[mask]) / max(1.0, float(lum(src))), 0, 1.4)
+        out[mask] = np.clip(dst[None] * shade[:, None], 0, 255)
+    return out / 255
+
+
+def load_obj(folder, mid, rules=()):
     """Faces and flat colours of a pre-normalised OBJ vehicle model."""
     mats, cur = {}, None
     for line in open(os.path.join(folder, mid + '.mtl'), encoding='utf8'):
@@ -171,7 +200,7 @@ def load_obj(folder, mid):
         elif p[0] == 'Kd':
             mats[cur][:3] = map(float, p[1:4])
         elif p[0] == 'map_Kd':
-            mats[cur][3] = np.asarray(Image.open(os.path.join(folder, p[1])).convert('RGB')) / 255.0
+            mats[cur][3] = recolour(np.asarray(Image.open(os.path.join(folder, p[1])).convert('RGB')) / 255.0, rules)
     v, vt, faces, colours = [], [], [], []
     for line in open(os.path.join(folder, mid + '.obj'), encoding='utf8'):
         p = line.split()
@@ -255,7 +284,9 @@ class Project:
         catalogue = {v['id']: v for v in json.load(open(ROOT / 'Vehicles/vehicles.json', encoding='utf8'))['vehicles']}
         self.vehicles = [catalogue[leg['vehicleId']] for leg in project['legs']]
         folder = str(ROOT / 'Vehicles')
-        self.models = {x['model']: load_obj(folder, x['model']) for v in self.vehicles for x in v['parts']}
+        # Keyed by vehicle id and model: a vehicle's "recolor" rules repaint its palette.
+        self.models = {(v['id'], x['model']): load_obj(folder, x['model'], v.get('recolor') or ())
+                       for v in self.vehicles for x in v['parts']}
         self.flags = [Image.open(ROOT / 'Flags' / (s['countryCode'].lower() + '.png')).convert('RGB').resize((63, 42))
                       for s in stops]
         self.dur = [leg['duration'] for leg in project['legs']]
@@ -289,14 +320,36 @@ class Project:
         self.line = hex_rgb(style.get('lineColor') or '#D7262B')
         # Outro: zoom out to the overview, hold, return to the opening view.
         self.end = self.arr[-1] + self.stay[-1]
-        self.out_a, self.out_hold, self.out_b = 7.0, 2.0, 6.0
+        self.out_a, self.out_hold, self.out_b = 8.0, 2.0, 6.0
         self.total = self.end + self.out_a + self.out_hold + self.out_b
         overview = style.get('overviewCenter')
         self.overview = xyz(overview) if overview else norm(self.points.mean(axis=0))
         self.overview_dist = fit_distance(self.overview, self.points, R)
+        self.outro_track = self.track_back()
         zoom = [min(33, max(1.65, length * 1.25)) for _, length in self.legs]
         n = len(self.legs)
         self.distances = [zoom[0]] + [max(.8, min(zoom[j - 1], zoom[j])) for j in range(1, n)] + [zoom[-1]]
+
+    def track_back(self):
+        """Ground track for the outro: back along the last flights of the journey
+        (and the ground legs after them), then on to the overview centre."""
+        j = len(self.legs) - 1
+        while j >= 0 and self.modes[j] != 'Plane':
+            j -= 1
+        while j > 0 and self.modes[j - 1] == 'Plane':
+            j -= 1
+        legs = [norm(path)[::-1] for path, _ in self.legs[max(j, 0):]][::-1]
+        start = legs[-1][-1] if legs else self.points[-1]
+        legs.append(norm(np.array([slerp(start, self.overview, x) for x in np.linspace(0, 1, 60)])))
+        pts = np.vstack(legs)
+        step = np.linalg.norm(np.diff(pts, axis=0), axis=1)
+        dist = np.r_[0, np.cumsum(step)]
+        q = np.linspace(0, dist[-1], 600)
+        track = norm(np.array([np.interp(q, dist, col) for col in pts.T]).T)
+        for _ in range(3):  # round the corners at the airports
+            track = norm(cv.GaussianBlur(track, (1, 61), 14, borderType=cv.BORDER_REPLICATE))
+            track[0], track[-1] = pts[0], pts[-1]
+        return track
 
     def flight(self, k, leg):
         return 0 <= leg < len(self.modes) and self.modes[leg] == 'Plane' and bool(self.airport[k])
@@ -347,6 +400,18 @@ def px(v):
 set_scale(2)
 
 
+def occluded(points, eye, R):
+    """True where the globe hides a point from the eye (flight arcs above the
+    horizon stay visible; ground points just past the limb are hidden)."""
+    d = points - eye
+    a = np.einsum('ij,ij->i', d, d)
+    b = d @ eye
+    c = eye @ eye - (R * .998) ** 2
+    disc = b * b - a * c
+    s1 = (-b - np.sqrt(np.maximum(disc, 0))) / np.maximum(a, 1e-9)
+    return (disc > 0) & (s1 > 0) & (s1 < 1)
+
+
 class View:
     pass
 
@@ -392,8 +457,16 @@ def state(P, t):
     end, start = journey_state(P, P.end), journey_state(P, 0)
     over = dict(end, up=P.overview, radius=P.R, dist=P.overview_dist, angle=0.0, turn=0.0)
     a = t - P.end
-    if a < P.out_a:  # zoom out first, then let the globe turn under the camera
-        return blend_state(end, over, smooth((a - .6) / (P.out_a - .6)), smooth(a / (P.out_a - 1.2)))
+    if a < P.out_a:
+        # Zoom out while the camera follows the last flights back towards the overview.
+        # The zoom leads; the turn starts slowly and catches up once the globe is small.
+        move = smooth((a - .8) / (P.out_a - .8)) ** 1.8
+        out = blend_state(end, over, move, smooth(a / (P.out_a * .6)))
+        track = P.outro_track
+        k = move * (len(track) - 1)
+        n = min(int(k), len(track) - 2)
+        out['up'] = norm(mix(track[n], track[n + 1], k - n))
+        return out
     b = a - P.out_a - P.out_hold
     if b < 0:
         return over
@@ -532,7 +605,8 @@ class Renderer:
         # current leg's remainder shows ahead, in half-transparent white.
         globe = im.copy()
         outro = t >= P.end
-        trails = 1 - smooth((t - P.end - P.out_a - P.out_hold) / (P.out_b - 1.5)) if outro else 1
+        # Trails stay while the globe turns back and fade during the final zoom in.
+        trails = 1 - smooth((t - P.end - P.out_a - P.out_hold - 2.5) / (P.out_b - 3.3)) if outro else 1
         ahead = im.copy()
         upcoming = False
         # Thinner lines in wide shots, so the overview stays readable.
@@ -541,7 +615,7 @@ class Renderer:
         for j in range(0, i + 1):
             path, _ = legs[j]
             k = 419 if j < i else int(419 * p)
-            vis = ((path - eye) @ (-back) > .1) & ((path @ eye) > R * R * .97)
+            vis = ((path - eye) @ (-back) > .1) & ~occluded(path, eye, R)
             if not vis.any():
                 continue
             line = np.rint(project(path) * 4).astype('int32')
@@ -596,7 +670,7 @@ class Renderer:
             if at < 0:
                 continue
             part = veh['parts'][car]
-            verts, faces, colours = P.models[part['model']]
+            verts, faces, colours = P.models[veh['id'], part['model']]
             if part.get('reverse'):
                 verts = verts * [-1, 1, -1]
             pos = P.position(i0, at)
