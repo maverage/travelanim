@@ -1,0 +1,13 @@
+diff --git a/Scripts/Runtime/TMP_InputField.cs b/Scripts/Runtime/TMP_InputField.cs
+index 7edfa6e..0a6b628 100644
+--- a/Scripts/Runtime/TMP_InputField.cs
++++ b/Scripts/Runtime/TMP_InputField.cs
+@@ -4360,7 +4360,7 @@ namespace TMPro
+         protected override void DoStateTransition(SelectionState state, bool instant)
+         {
+             if (m_HasDoneFocusTransition)
+-                state = SelectionState.Selected;
++                state = SelectionState.Highlighted;
+             else if (state == SelectionState.Pressed)
+                 m_HasDoneFocusTransition = true;
+ 
