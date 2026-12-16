@@ -512,14 +512,14 @@
       "mode": "Plane",
       "vehicleId": "airliner",
       "caption": "",
-      "flightNumber": "",
+      "flightNumber": "EK50",
       "duration": 5.0
     },
     {
       "mode": "Plane",
       "vehicleId": "airliner",
       "caption": "",
-      "flightNumber": "",
+      "flightNumber": "EK394",
       "duration": 5.0
     },
     {
@@ -854,7 +854,7 @@
       "mode": "Plane",
       "vehicleId": "airliner",
       "caption": "",
-      "flightNumber": "",
+      "flightNumber": "VJ569",
       "duration": 3.0
     },
     {
@@ -1005,14 +1005,14 @@
       "mode": "Plane",
       "vehicleId": "airliner",
       "caption": "",
-      "flightNumber": "",
+      "flightNumber": "VJ729",
       "duration": 3.0
     },
     {
       "mode": "Plane",
       "vehicleId": "airliner",
       "caption": "",
-      "flightNumber": "",
+      "flightNumber": "VJ363",
       "duration": 2.5
     },
     {
@@ -1101,14 +1101,14 @@
       "mode": "Plane",
       "vehicleId": "airliner",
       "caption": "",
-      "flightNumber": "",
+      "flightNumber": "VJ803",
       "duration": 3.5
     },
     {
       "mode": "Plane",
       "vehicleId": "airliner",
       "caption": "",
-      "flightNumber": "",
+      "flightNumber": "PG307",
       "duration": 2.5
     },
     {
