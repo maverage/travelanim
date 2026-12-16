@@ -21,6 +21,7 @@ Usage (inside the container, from the repository root):
             [--preset full|preview-landscape|preview-portrait]
 """
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -898,9 +899,13 @@ def worker(job):
                                  '-crf', '18', '-pix_fmt', 'yuv420p', '-f', 'mp4',
                                  os.path.join(folder, '%s-%06d.mp4.part' % (size, a))],
                                 stdin=subprocess.PIPE) for size in SIZES]
+    t0 = time.time()
     for n in range(a, b):
         for out, img in zip(writers, r.frame(n / fps)):
             out.stdin.write(memoryview(np.ascontiguousarray(img)).cast('B'))
+        if (n + 1 - a) % 48 == 0:  # heartbeat for watchers
+            print('  frame %d (chunk %d-%d), %.1fs per frame' % (n + 1, a, b, (time.time() - t0) / (n + 1 - a)),
+                  flush=True)
     for out in writers:
         out.stdin.close()
         assert out.wait() == 0
@@ -920,6 +925,9 @@ def main():
     ap.add_argument('--start', type=float, default=0)
     ap.add_argument('--end', type=float)
     ap.add_argument('--offline', action='store_true', help='fail instead of downloading missing tiles')
+    ap.add_argument('--resume', action='store_true',
+                    help='keep finished chunks of an interrupted render with the same code, project and settings')
+    ap.add_argument('--chunk', type=float, default=10, help='longest chunk in seconds (default 10)')
     ap.add_argument('--preset', choices=sorted(PRESETS), default='full',
                     help='output sizes and render scale (default: full = 3840x2160 and 1080x1920)')
     args = ap.parse_args()
@@ -951,7 +959,7 @@ def main():
         fps = args.fps
         first = round(args.start * fps)
         last = round((args.end if args.end is not None else P.total) * fps)
-        per = max(24, -(-(last - first) // (args.jobs * 3)))
+        per = min(max(24, round(args.chunk * fps)), max(24, -(-(last - first) // (args.jobs * 3))))
         chunks = [(a, min(last, a + per)) for a in range(first, last, per)]
         started = time.time()
         keys = plan_tiles(P, range(first, last), fps, chunks)
@@ -959,12 +967,23 @@ def main():
         fetched = cache.prefetch(keys, lambda d, n: print('  downloaded %d / %d' % (d, n), flush=True))
         print('  %d tiles downloaded, %d unavailable' % (fetched - cache.missing, cache.missing), flush=True)
         folder = CACHE / 'preview' / ('segments-' + P.name)
-        shutil.rmtree(folder, ignore_errors=True)
-        folder.mkdir(parents=True)
+        # Finished chunks are only reused when code, project and settings match.
+        layout = hashlib.sha256(Path(__file__).read_bytes() + Path(tiles.__file__).read_bytes()
+                                + Path(path).read_bytes() + repr((chunks, SIZES, scale, fps)).encode()).hexdigest()
+        stamp = folder / 'layout.txt'
+        if args.resume and stamp.exists() and stamp.read_text() == layout:
+            for part in folder.glob('*.part'):
+                part.unlink()
+            kept = sum(all((folder / ('%s-%06d.mp4' % (size, a))).exists() for size in SIZES) for a, _ in chunks)
+            print('  resuming: %d of %d chunks already done' % (kept, len(chunks)), flush=True)
+        else:
+            shutil.rmtree(folder, ignore_errors=True)
+            folder.mkdir(parents=True)
+            stamp.write_text(layout)
         STATE.update(P=P, base=base, distance=distance, cache=cache)
         # A worker that dies (e.g. killed for memory) breaks the pool instead of
         # hanging it; the missing chunks are then rendered again, up to 3 times.
-        done = 0
+        done = sum(all((folder / ('%s-%06d.mp4' % (size, a))).exists() for size in SIZES) for a, _ in chunks)
         for attempt in range(3):
             todo = [(a, b) for a, b in chunks
                     if not all((folder / ('%s-%06d.mp4' % (size, a))).exists() for size in SIZES)]

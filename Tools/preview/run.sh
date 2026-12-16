@@ -7,6 +7,8 @@
 #   Tools/preview/run.sh Assets/StreamingAssets/TravelAnim/Samples/Australia.travel.json
 #   Tools/preview/run.sh PROJECT.travel.json --stills 16,76 --out Recordings/stills
 #   Tools/preview/run.sh --help
+#
+# RENDER_NAME=name gives the container a fixed name (used by render-full.sh).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
@@ -16,4 +18,6 @@ image=travelanim-preview:dev
 
 docker build -q -t "$image" Tools/preview >/dev/null
 mkdir -p Recordings
-exec docker run --rm -v "$repo:/repo" -v travelanim-cache:/repo/Cache "$image" "$@"
+name=()
+[[ -n "${RENDER_NAME:-}" ]] && name=(--name "$RENDER_NAME")
+exec docker run --rm "${name[@]}" -v "$repo:/repo" -v travelanim-cache:/repo/Cache "$image" "$@"
