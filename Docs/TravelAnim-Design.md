@@ -237,9 +237,10 @@ Gotchas:
   Runtime and editor C# compile check passed in Docker. **Unity side untested**: shader compile, colour grade
   (`_TA_DetailGrade`, untuned), mosaic upload time and preview popping. Unity's ocean is a separate shader, so its coastline stays
   at mask resolution.
-- [ ] Unity in Docker: `Build/Licence/Unity_v2021.3.2f1.alf` was generated in the GameCI image; waiting for the owner's `.ulf`
-  (`Build/Licence/Unity_lic.ulf`). Then run `docker compose run --rm unity` and `render`.
-
+- [ ] Unity in Docker: manual activation (.alf) is refused for Personal licences. A licence activated by Unity Hub on Windows
+  (`C:\ProgramData\Unity\Unity_lic.ulf`, mounted read-only) is rejected in the GameCI container on 2026-12-16 with "Machine
+  binding mismatch": it is bound to the Windows product ID and disk, while the image reports a fixed machine ID. Options: activate
+  inside the container (needs the owner's interactive sign-in there), or use the Windows editor through Hub.
 - [x] Added compose.yaml, Linux build entry point in Assets/TravelAnim/Editor/PlayerBuild.cs and build/render scripts in Tools/docker. See README for commands and paths.
 - [ ] Verify container execution, activation, imported shaders and rendered output. Docker Hub lists the configured ubuntu-2021.3.2f1-base-3 tag. Docker Compose accepted the configuration. This Windows session could not access Docker Desktop engine pipes or the Buildx lock.
 

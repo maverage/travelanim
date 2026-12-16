@@ -21,13 +21,15 @@ services:
     image: ${TRAVELANIM_UNITY_IMAGE:-unityci/editor:ubuntu-2021.3.2f1-base-3}
     platform: linux/amd64
     entrypoint: ["/bin/bash", "/tools/build-player.sh"]
-    secrets:
-      - unity_license
     volumes:
       - ./Assets:/source/Assets:ro
       - ./Packages:/source/Packages:ro
       - ./ProjectSettings:/source/ProjectSettings:ro
       - ./Tools/docker:/tools:ro
+      # Folder holding Unity_lic.ulf from Unity Hub, read-only. A folder, not the
+      # file: Docker would create a missing file path as a directory.
+      # On Linux set UNITY_LICENSE_DIR=~/.local/share/unity3d/Unity.
+      - ${UNITY_LICENSE_DIR:-C:/ProgramData/Unity}:/licence:ro
       - ./Build/Linux:/output
       - unity-library:/project/Library
 
@@ -54,8 +56,3 @@ volumes:
     name: travelanim-cache
   nuget:
   unity-library:
-
-secrets:
-  # Unity Personal licence (.ulf), git-ignored. See README "Unity in Docker".
-  unity_license:
-    file: ${UNITY_LICENSE_FILE:-./Build/Licence/Unity_lic.ulf}

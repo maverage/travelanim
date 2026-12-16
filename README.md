@@ -54,15 +54,12 @@ For the actual globe, **unity** builds a Linux player and **render** runs it und
 
 ### Unity licence for Docker
 
-The editor container needs a Unity Personal licence file. `Build/` is git-ignored, so the licence never reaches the repository.
+The editor container needs a Unity Personal licence file. Manual activation (`.alf` upload) is not available for Personal licences, so use Unity Hub:
 
-1. Create the activation request in the same image:
-   ```powershell
-   docker run --rm -v "${PWD}/Build/Licence:/licence" -w /licence unityci/editor:ubuntu-2021.3.2f1-base-3 unity-editor -batchmode -nographics -createManualActivationFile -logFile /dev/stdout -quit
-   ```
-   This writes `Build/Licence/Unity_v2021.3.2f1.alf`.
-2. Upload the `.alf` at <https://license.unity3d.com/manual> and save the answer as `Build/Licence/Unity_lic.ulf`. If Unity refuses manual activation for Personal licences, sign in once with Unity Hub and copy `C:\ProgramData\Unity\Unity_lic.ulf` there instead.
-3. Compose passes the file as a secret. To use another path, set `UNITY_LICENSE_FILE`.
+1. Sign in to Unity Hub, open **Preferences → Licenses → Add → Get a free personal license**.
+2. Hub writes `C:\ProgramData\Unity\Unity_lic.ulf`. Compose mounts that folder read-only into the **unity** container. To use another folder, set `UNITY_LICENSE_DIR` (on Linux, usually `~/.local/share/unity3d/Unity`).
+
+The licence is never copied into the repository or an image.
 
 ```powershell
 docker compose run --rm unity

@@ -1,7 +1,13 @@
 #!/bin/bash
 set -euo pipefail
 
-install -Dm600 /run/secrets/unity_license "$HOME/.local/share/unity3d/Unity/Unity_lic.ulf"
+licence=/licence/Unity_lic.ulf
+if [[ ! -s "$licence" ]]; then
+    echo "No Unity licence at $licence. Activate a Personal licence in Unity Hub (see README)." >&2
+    exit 1
+fi
+# The mount is read-only; Unity reads the licence from its own folder.
+install -Dm600 "$licence" "$HOME/.local/share/unity3d/Unity/Unity_lic.ulf"
 mkdir -p /project
 cp -R /source/Assets /source/Packages /source/ProjectSettings /project/
 version=$(awk '/^m_EditorVersion:/ {print $2}' /project/ProjectSettings/ProjectVersion.txt | tr -d '\r')
