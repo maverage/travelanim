@@ -1332,7 +1332,12 @@
     "stayDuration": 1.25,
     "introDuration": 3,
     "outroDuration": 3,
-    "followHeading": 0.14
+    "followHeading": 0.14,
+    "lineColor": "#1F6FEB",
+    "overviewCenter": {
+      "lat": 15.8,
+      "lon": 104.07
+    }
   },
   "export": {
     "fileName": "Oebisfelde",

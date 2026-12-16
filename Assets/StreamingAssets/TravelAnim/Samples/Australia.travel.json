@@ -1661,7 +1661,12 @@
     "stayDuration": 1.25,
     "introDuration": 3,
     "outroDuration": 3,
-    "followHeading": 0.14
+    "followHeading": 0.14,
+    "lineColor": "#1F6FEB",
+    "overviewCenter": {
+      "lat": 1.63,
+      "lon": 120.05
+    }
   },
   "export": {
     "fileName": "Australia",

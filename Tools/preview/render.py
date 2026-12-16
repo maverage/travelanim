@@ -8,10 +8,14 @@ The globe uses the game's colour, mask and height maps (about 2.4 km per
 pixel). Close-ups blend in Sentinel-2 cloudless 2016 imagery (about 10 m per
 pixel) that is downloaded once into the tile cache; see tiles.py.
 
+Outputs: landscape 3840x2160 and portrait 1080x1920 (rendered at 2x and
+downscaled). The journey ends with an overview (project "style.overviewCenter"
+lat/lon, else the centre of all stops), then returns to the opening view
+with the trails fading, so the last frame equals the first.
+
 Usage (inside the container, from the repository root):
-  render.py PROJECT.travel.json [--size 1920x1080 --size 1080x1920]
-            [--fps 24] [--jobs 6] [--out Recordings] [--stills 12.5,80]
-            [--start S --end S] [--offline]
+  render.py PROJECT.travel.json [--fps 24] [--jobs 6] [--out Recordings]
+            [--stills 12.5,80] [--start S --end S] [--offline]
 """
 import argparse
 import json
@@ -42,7 +46,7 @@ CREDIT = ('Imagery: EOxCloudless 2016 by EOX IT Services GmbH, contains modified
           'Copernicus Sentinel data 2016, CC BY 4.0')
 BASE_W, BASE_H = 16384, 8192   # base atlas, equivalent to imagery level 5
 BASE_LEVEL = 5
-MAX_TILES = 420                # imagery tiles per view before the level drops
+MAX_TILES = 700                # imagery tiles per view before the level drops
 
 # Preview-only captions; the Studio has no caption field yet.
 CAPTIONS = {
@@ -200,6 +204,25 @@ def load_obj(folder, mid):
     return np.array(v), np.array(faces), np.array(colours)
 
 
+def hex_rgb(value):
+    value = value.lstrip('#')
+    return tuple(int(value[k:k + 2], 16) for k in (0, 2, 4))
+
+
+def fit_distance(centre, points, R, half_angle=19):
+    """Camera height above the centre that shows every stop on the near side."""
+    tan = math.tan(math.radians(half_angle))
+    lo, hi = 20.0, 280.0
+    for _ in range(40):
+        d = (lo + hi) / 2
+        D = R + d
+        theta = np.arccos(np.clip(points @ centre, -1, 1))
+        near = np.cos(theta) > R / D
+        alpha = R * np.sin(theta[near]) / (D - R * np.cos(theta[near]))
+        lo, hi = (d, hi) if (alpha > tan).any() else (lo, d)
+    return hi
+
+
 class Project:
     R = 150
 
@@ -232,7 +255,15 @@ class Project:
         self.arr = [3]
         for j, x in enumerate(self.dur):
             self.arr.append(self.arr[-1] + self.stay[j] + x)
-        self.total = self.arr[-1] + self.stay[-1] + 3
+        style = project.get('style', {})
+        self.line = hex_rgb(style.get('lineColor') or '#D7262B')
+        # Outro: zoom out to the overview, hold, return to the opening view.
+        self.end = self.arr[-1] + self.stay[-1]
+        self.out_a, self.out_hold, self.out_b = 7.0, 2.0, 6.0
+        self.total = self.end + self.out_a + self.out_hold + self.out_b
+        overview = style.get('overviewCenter')
+        self.overview = xyz(overview) if overview else norm(self.points.mean(axis=0))
+        self.overview_dist = fit_distance(self.overview, self.points, R)
         zoom = [min(33, max(1.65, length * 1.25)) for _, length in self.legs]
         n = len(self.legs)
         self.distances = [zoom[0]] + [max(.8, min(zoom[j - 1], zoom[j])) for j in range(1, n)] + [zoom[-1]]
@@ -245,10 +276,11 @@ class Project:
 
 
 # -------------------------------------------------------------------- camera
-W = H = 1920
-F = 1080 / 2 / math.tan(math.radians(21.5))
+S = 2            # render scale: the 1920 design square is drawn at 3840 px
+W = H = 1920 * S
+F = S * 1080 / 2 / math.tan(math.radians(21.5))
 C = np.array([W / 2, H / 2])
-STEP = 8
+STEP = 8 * S
 _yy, _xx = np.mgrid[0:H:STEP, 0:W:STEP].astype(np.float64)
 XX = (_xx + STEP / 2 - W / 2) / F
 YY = (H / 2 - _yy - STEP / 2) / F
@@ -259,28 +291,69 @@ class View:
     pass
 
 
-def camera(P, t):
-    v = View()
-    R = P.R
+def journey_state(P, t):
+    """Camera state during the journey: leg, progress and shot parameters."""
     legs, arr, stay, dur = P.legs, P.arr, P.stay, P.dur
     i = max(0, min(len(legs) - 1, sum(t >= a for a in arr) - 1))
     u = min(1, max(0, (t - arr[i] - stay[i]) / dur[i]))
     p = ease(u)
     focus = P.position(i, p)
-    wide = 1 - smooth(t / 3) if t < 3 else smooth((t - P.total + 3) / 3)
+    wide = 1 - smooth(t / 3) if t < 3 else 0
     radius = np.linalg.norm(focus)
-    up = norm(focus / radius)
-    east = norm(np.cross(up, [0, 1, 0]))
-    north = np.cross(east, up)
     turn = .085 * np.sin(t * .58) * (1 - wide)
-    right = east * np.cos(turn) - north * np.sin(turn)
-    north = norm(np.cross(right, up))
     span = legs[i][1]
     pull = smooth(span / 2.5) * np.sin(p * np.pi) ** 2
     base = np.exp(mix(np.log(P.distances[i]), np.log(P.distances[i + 1]), smooth(u)))
     dist = base + min(100, span * .94) * pull
     dist = np.exp(mix(np.log(dist), np.log(32), wide))
-    angle = np.radians((24 + 7 * pull) * (1 - wide) * min(1, 15 / dist))
+    angle = (24 + 7 * pull) * (1 - wide) * min(1, 15 / dist)
+    return dict(i=i, u=u, p=p, wide=wide, up=focus / radius, radius=radius, dist=dist, angle=angle, turn=turn)
+
+
+def slerp(a, b, x):
+    a, b = norm(a), norm(b)
+    w = math.acos(min(1.0, max(-1.0, float(a @ b))))
+    if w < 1e-6:
+        return b
+    return (math.sin((1 - x) * w) * a + math.sin(x * w) * b) / math.sin(w)
+
+
+def blend_state(a, b, move, zoom):
+    out = dict(a)
+    out.update(up=slerp(a['up'], b['up'], move), radius=mix(a['radius'], b['radius'], move),
+               dist=math.exp(mix(math.log(a['dist']), math.log(b['dist']), zoom)),
+               angle=mix(a['angle'], b['angle'], zoom), turn=mix(a['turn'], b['turn'], move))
+    return out
+
+
+def state(P, t):
+    if t < P.end:
+        return journey_state(P, t)
+    end, start = journey_state(P, P.end), journey_state(P, 0)
+    over = dict(end, up=P.overview, radius=P.R, dist=P.overview_dist, angle=0.0, turn=0.0)
+    a = t - P.end
+    if a < P.out_a:  # zoom out first, then let the globe turn under the camera
+        return blend_state(end, over, smooth((a - .6) / (P.out_a - .6)), smooth(a / (P.out_a - 1.2)))
+    b = a - P.out_a - P.out_hold
+    if b < 0:
+        return over
+    # Turn back first, then zoom in to the opening view.
+    back = blend_state(over, start, smooth(b / (P.out_b - 1.2)), smooth((b - 1.0) / (P.out_b - 1.0)))
+    return dict(back, i=end['i'], u=1, p=1)
+
+
+def camera(P, t):
+    v = View()
+    R = P.R
+    st = state(P, t)
+    i, u, p, wide, up, radius, dist = (st[k] for k in ('i', 'u', 'p', 'wide', 'up', 'radius', 'dist'))
+    up = norm(up)
+    east = norm(np.cross(up, [0, 1, 0]))
+    north = np.cross(east, up)
+    turn = st['turn']
+    right = east * np.cos(turn) - north * np.sin(turn)
+    north = norm(np.cross(right, up))
+    angle = np.radians(st['angle'])
     back = up * np.cos(angle) - north * np.sin(angle)
     viewup = up * np.sin(angle) + north * np.cos(angle)
     eye = up * radius + back * dist
@@ -338,10 +411,12 @@ class Renderer:
         self.P, self.base, self.distance, self.cache = P, base, distance, cache
         self.mosaic = None
         self.graded = None
-        self.bold = ImageFont.truetype(FONT, 32)
-        self.small = ImageFont.truetype(FONT, 22)
-        self.heading = ImageFont.truetype(FONT, 36)
-        self.credit = ImageFont.truetype(FONT, 15)
+        self.bold = ImageFont.truetype(FONT, 32 * S)
+        self.small = ImageFont.truetype(FONT, 22 * S)
+        self.heading = ImageFont.truetype(FONT, 36 * S)
+        self.credit = ImageFont.truetype(FONT, 15 * S)
+        self.flags = [f.resize((63 * S, 42 * S)) for f in P.flags]
+        self.first = None
 
     def imagery(self, v):
         z, weight, box = v.request
@@ -392,30 +467,53 @@ class Renderer:
         if v.det.min() < 0:
             sky = cv.resize(v.det.astype('float32'), (W, H)) < 0
             im[sky] = (11, 28, 46)
-        # routes
-        for j in range(max(i - 2, 0), i + 1):
+        # Routes: every travelled part keeps the route colour; only the
+        # current leg's remainder shows ahead, in half-transparent white.
+        globe = im.copy()
+        outro = t >= P.end
+        trails = 1 - smooth((t - P.end - P.out_a - P.out_hold) / (P.out_b - 1.5)) if outro else 1
+        ahead = im.copy()
+        upcoming = False
+        # Thinner lines in wide shots, so the overview stays readable.
+        thin = mix(1.0, .45, smooth((v.dist - 30) / 170))
+        wide_px, core_px, ahead_px = (max(2, round(x * S * thin)) for x in (12, 8, 5))
+        for j in range(0, i + 1):
             path, _ = legs[j]
             k = 419 if j < i else int(419 * p)
-            proj = project(path)
             vis = ((path - eye) @ (-back) > .1) & ((path @ eye) > R * R * .97)
-            line = np.rint(proj).astype('int32')
-            if j == i:
-                cv.polylines(im, [line[k:]], False, (255, 253, 229), 3, cv.LINE_AA)
+            if not vis.any():
+                continue
+            line = np.rint(project(path) * 4).astype('int32')
+            def runs(lo, hi):
+                r = np.flatnonzero(np.diff(np.r_[False, vis[lo:hi], False])).reshape(-1, 2) + lo
+                return [line[a:b] for a, b in r if b > a + 1]
+            if j == i and k < 419:
+                cv.polylines(ahead, runs(k, 420), False, (255, 255, 255), ahead_px, cv.LINE_AA, 2)
+                upcoming = True
             if k > 0:
-                runs = np.flatnonzero(np.diff(np.r_[False, vis[:k + 1], False])).reshape(-1, 2)
-                chunks = [line[a:b] for a, b in runs if b > a + 1]
-                if j < i:
-                    cv.polylines(im, chunks, False, (246, 228, 170), 3, cv.LINE_AA)
-                else:
-                    for width, clr in [(12, (249, 244, 227)), (8, (224, 42, 49))]:
-                        cv.polylines(im, chunks, False, clr, width, cv.LINE_AA)
-        for pt in project(points[i:i + 2] * R):
-            if max(abs(pt)) < 2500:
-                pt = tuple(pt.round().astype(int))
-                cv.circle(im, pt, 9, (255, 255, 255), -1, cv.LINE_AA)
-                cv.circle(im, pt, 6, (215, 41, 46), -1, cv.LINE_AA)
+                chunks = runs(0, k + 1)
+                cv.polylines(im, chunks, False, (255, 255, 255), wide_px, cv.LINE_AA, 2)
+                cv.polylines(im, chunks, False, P.line, core_px, cv.LINE_AA, 2)
+        if upcoming:
+            mask = np.any(ahead != globe, axis=2)
+            im[mask] = (im[mask] * .5 + ahead[mask] * .5).astype(np.uint8)
+        if not outro:
+            for pt in project(points[i:i + 2] * R):
+                if max(abs(pt)) < 2500 * S:
+                    pt = tuple(pt.round().astype(int))
+                    cv.circle(im, pt, 9 * S, (255, 255, 255), -1, cv.LINE_AA)
+                    cv.circle(im, pt, 6 * S, P.line, -1, cv.LINE_AA)
+        if trails < 1:
+            im = (globe * (1 - trails) + im * trails).astype(np.uint8)
         self.vehicle(im, v, t, project)
-        return self.overlay(im, v, t, project)
+        outputs = self.overlay(im, v, t, project)
+        # The last second blends into the opening frame, so the video loops.
+        fade = smooth((t - P.total + 1.0) / 1.0)
+        if fade > 0:
+            if self.first is None:
+                self.first = self.frame(0)
+            outputs = [(o * (1 - fade) + f * fade).astype(np.uint8) for o, f in zip(outputs, self.first)]
+        return outputs
 
     def vehicle(self, im, v, t, project):
         P = self.P
@@ -428,7 +526,7 @@ class Renderer:
         if show <= .005:
             return
         veh = P.vehicles[i0]
-        unit = v.dist / F * (112 if veh['mode'] == 'Train' else 177 if veh['mode'] == 'Plane' else 124) * show
+        unit = v.dist / F * S * (112 if veh['mode'] == 'Train' else 177 if veh['mode'] == 'Plane' else 124) * show
         if veh['mode'] == 'Train':
             unit = min(P.legs[i0][1] * .5, unit)
         light = norm(v.up - v.right * .45 + v.north * .55)
@@ -459,24 +557,25 @@ class Renderer:
         ink, paper = (13, 34, 52), (255, 253, 246)
         bold, small, heading = self.bold, self.small, self.heading
         j = i + 1 if t > arr[i + 1] - .4 else i
-        if (t < arr[j] + stay[j] + .3 or j == len(stops) - 1) and np.max(abs(project(P.points[j] * P.R) - C)) < 225:
+        if t < arr[j] + stay[j] + .3 and np.max(abs(project(P.points[j] * P.R) - C)) < 225 * S:
             s = stops[j]
             x, y = project(P.points[j] * P.R)
             x, y = int(x), int(y)
             name = (s.get('labelTitle') or s['name']).upper()
             sub = (s.get('labelSubtitle') or s['country']).upper()
-            ww = int(max(bold.getlength(name), small.getlength(sub))) + 126
-            left, top = x - ww // 2, y - 215
-            if not (435 <= left <= 1485 - ww and 435 <= top <= 1370):
-                left, top = 960 - ww // 2, 745
-            card = Image.fromarray(im[top:top + 115, left:left + ww])
+            ww = int(max(bold.getlength(name), small.getlength(sub))) + 126 * S
+            left, top = x - ww // 2, y - 215 * S
+            if not (435 * S <= left <= 1485 * S - ww and 435 * S <= top <= 1370 * S):
+                left, top = 960 * S - ww // 2, 745 * S
+            hh = 115 * S
+            card = Image.fromarray(im[top:top + hh, left:left + ww])
             draw = ImageDraw.Draw(card)
-            draw.rounded_rectangle((0, 0, ww - 1, 99), 18, paper)
-            draw.polygon([(ww // 2 - 14, 97), (ww // 2 + 14, 97), (ww // 2, 114)], paper)
-            card.paste(P.flags[j], (18, 28))
-            draw.text((99, 8), name, font=bold, fill=ink)
-            draw.text((99, 53), sub, font=small, fill=ink)
-            im[top:top + 115, left:left + ww] = np.asarray(card)
+            draw.rounded_rectangle((0, 0, ww - 1, 99 * S), 18 * S, paper)
+            draw.polygon([(ww // 2 - 14 * S, 97 * S), (ww // 2 + 14 * S, 97 * S), (ww // 2, 114 * S)], paper)
+            card.paste(self.flags[j], (18 * S, 28 * S))
+            draw.text((99 * S, 8 * S), name, font=bold, fill=ink)
+            draw.text((99 * S, 53 * S), sub, font=small, fill=ink)
+            im[top:top + hh, left:left + ww] = np.asarray(card)
             if s.get('fireworks'):
                 for h in range(10):
                     a = t - arr[j] - h * .41
@@ -487,10 +586,10 @@ class Renderer:
                             theta = q * math.pi / 18 + h
                             r = 163 * (1 - math.exp(-2 * a)) * (.68 + .32 * (q % 2))
                             dx, dy = r * math.cos(theta), r * math.sin(theta)
-                            cv.line(im, (round(cx + dx * .85), round(cy + dy * .85 + 60 * a * a)),
-                                    (round(cx + dx), round(cy + dy + 60 * a * a)),
+                            cv.line(im, (round((cx + dx * .85) * S), round((cy + dy * .85 + 60 * a * a) * S)),
+                                    (round((cx + dx) * S), round((cy + dy + 60 * a * a) * S)),
                                     [(255, 222, 102), (122, 253, 231), (255, 141, 147)][h % 3],
-                                    max(1, int(6 - 5 * a)), cv.LINE_AA)
+                                    max(1, int((6 - 5 * a) * S)), cv.LINE_AA)
 
         def short(k):
             return stops[k].get('code') or stops[k].get('labelTitle') or stops[k]['name']
@@ -501,46 +600,50 @@ class Renderer:
         vehicle = CAPTIONS.get((stops[i]['name'], stops[i + 1]['name']), vehicle)
         if stops[i].get('fireworks') and t < arr[i] + stay[i]:
             title, vehicle = 'Sydney Harbour', 'New Year’s Eve'
-        width = int(104 + max(heading.getlength(title), small.getlength(vehicle.upper()) + 100))
+        # The panel and progress bar leave as the outro starts.
+        show = 1 - smooth((t - P.end) / .6)
+        width = int(104 * S + max(heading.getlength(title), small.getlength(vehicle.upper()) + 100 * S))
         outputs = []
-        for out in [im[420:1500].copy(), im[:, 420:1500].copy()]:
-            hud = Image.fromarray(out[48:171, 50:50 + width])
-            draw = ImageDraw.Draw(hud)
-            draw.rounded_rectangle((0, 0, width - 1, 122), 20, ink)
-            draw.text((26, 16), f'{i + 1:02d}   /   ' + vehicle.upper(), font=small, fill=(122, 230, 205))
-            draw.text((26, 54), title, font=heading, fill=paper)
-            out[48:171, 50:50 + width] = np.asarray(hud)
+        for n, out in enumerate([im[420 * S:1500 * S].copy(), im[:, 420 * S:1500 * S].copy()]):
+            if show > 0:
+                before = out.copy()
+                y0, y1, x0 = 48 * S, 171 * S, 50 * S
+                hud = Image.fromarray(out[y0:y1, x0:x0 + width])
+                draw = ImageDraw.Draw(hud)
+                draw.rounded_rectangle((0, 0, width - 1, 122 * S), 20 * S, ink)
+                draw.text((26 * S, 16 * S), f'{i + 1:02d}   /   ' + vehicle.upper(), font=small, fill=(122, 230, 205))
+                draw.text((26 * S, 54 * S), title, font=heading, fill=paper)
+                out[y0:y1, x0:x0 + width] = np.asarray(hud)
+                out[-7 * S:, :int(out.shape[1] * p)] = (123, 238, 207)
+                if show < 1:
+                    out = (before * (1 - show) + out * show).astype(np.uint8)
             if v.request:
                 self.draw_credit(out)
-            out[-7:, :int(out.shape[1] * p)] = (123, 238, 207)
+            if n == 1:  # portrait is drawn at 2x and downscaled
+                out = cv.resize(out, (out.shape[1] // S, out.shape[0] // S), interpolation=cv.INTER_AREA)
             outputs.append(out)
         return outputs
 
     def draw_credit(self, out):
         h, w = out.shape[:2]
-        width = int(self.credit.getlength(CREDIT)) + 16
-        if width > w - 20:
-            return self.draw_credit_lines(out)
-        box = Image.fromarray(out[h - 36:h - 12, w - width - 10:w - 10])
-        ImageDraw.Draw(box).text((8, 3), CREDIT, font=self.credit, fill=(255, 255, 255), stroke_width=2,
-                                 stroke_fill=(13, 34, 52))
-        out[h - 36:h - 12, w - width - 10:w - 10] = np.asarray(box)
-
-    def draw_credit_lines(self, out):
-        h, w = out.shape[:2]
-        lines = ['Imagery: EOxCloudless 2016 by EOX IT Services GmbH,',
-                 'contains modified Copernicus Sentinel data 2016, CC BY 4.0']
-        width = int(max(self.credit.getlength(x) for x in lines)) + 16
-        box = Image.fromarray(out[h - 56:h - 12, w - width - 10:w - 10])
+        pad = 10 * S
+        lines = [CREDIT]
+        if self.credit.getlength(CREDIT) + 16 * S > w - 2 * pad:
+            lines = ['Imagery: EOxCloudless 2016 by EOX IT Services GmbH,',
+                     'contains modified Copernicus Sentinel data 2016, CC BY 4.0']
+        width = int(max(self.credit.getlength(x) for x in lines)) + 16 * S
+        height = 20 * S * len(lines) + 4 * S
+        y0, x0 = h - 12 * S - height, w - pad - width
+        box = Image.fromarray(out[y0:y0 + height, x0:x0 + width])
         draw = ImageDraw.Draw(box)
         for n, text in enumerate(lines):
-            draw.text((8, 3 + 20 * n), text, font=self.credit, fill=(255, 255, 255), stroke_width=2,
+            draw.text((8 * S, 3 * S + 20 * S * n), text, font=self.credit, fill=(255, 255, 255), stroke_width=2 * S,
                       stroke_fill=(13, 34, 52))
-        out[h - 56:h - 12, w - width - 10:w - 10] = np.asarray(box)
+        out[y0:y0 + height, x0:x0 + width] = np.asarray(box)
 
 
 # ------------------------------------------------------------------- driver
-SIZES = ['1920x1080', '1080x1920']
+SIZES = ['%dx%d' % (1920 * S, 1080 * S), '1080x1920']
 STATE = {}
 
 
@@ -567,7 +670,7 @@ def worker(job):
     r = Renderer(STATE['P'], STATE['base'], STATE['distance'], STATE['cache'])
     writers = [subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', size,
                                  '-r', str(fps), '-i', '-', '-c:v', 'libx264', '-threads', '2', '-preset', 'veryfast',
-                                 '-crf', '17', '-pix_fmt', 'yuv420p', os.path.join(folder, '%s-%06d.mp4' % (size, a))],
+                                 '-crf', '18', '-pix_fmt', 'yuv420p', os.path.join(folder, '%s-%06d.mp4' % (size, a))],
                                 stdin=subprocess.PIPE) for size in SIZES]
     for n in range(a, b):
         for out, img in zip(writers, r.frame(n / fps)):
