@@ -133,9 +133,9 @@ namespace TravelAnim
 				GUILayout.Label("Caption (empty = vehicle name)");
 				string caption = GUILayout.TextField(leg.caption ?? "");
 				if (caption != leg.caption) { leg.caption = caption; dirty = true; }
-				if (mode == TransportMode.Plane)
+				if (mode == TransportMode.Plane || mode == TransportMode.Train)
 				{
-					GUILayout.Label("Flight number");
+					GUILayout.Label(mode == TransportMode.Plane ? "Flight number" : "Train number");
 					string flight = GUILayout.TextField(leg.flightNumber ?? "");
 					if (flight != leg.flightNumber) { leg.flightNumber = flight; dirty = true; }
 				}

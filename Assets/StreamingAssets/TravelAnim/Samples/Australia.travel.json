@@ -945,6 +945,7 @@
       "mode": "Train",
       "vehicleId": "train-intercity",
       "caption": "Hải Vân Pass  /  Train",
+      "flightNumber": "HĐ3",
       "duration": 4.0,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",

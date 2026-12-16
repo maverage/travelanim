@@ -55,7 +55,7 @@ namespace TravelAnim
 		public string vehicleId = "";
 		/// <summary>Optional label shown instead of the vehicle name, e.g. "VIP Sleeper Bus".</summary>
 		public string caption = "";
-		/// <summary>Optional flight number shown after the vehicle for flights, e.g. "EK 52".</summary>
+		/// <summary>Optional flight or train number shown after the vehicle, e.g. "EK50" or "HĐ3".</summary>
 		public string flightNumber = "";
 		[JsonConverter(typeof(StringEnumConverter))]
 		public PathSource pathSource = PathSource.Auto;
