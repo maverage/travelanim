@@ -72,14 +72,14 @@ The GameCI image defaults to `unityci/editor:ubuntu-2021.3.2f1-base-3`. If unava
 
 ## Preview renderer (no Unity)
 
-`Tools/preview/run.sh` renders a project as MP4 in both orientations (1920×1080 and 1080×1920, 24 fps) with a software renderer in Docker. Use it to review routes, timing and labels while no Unity build is at hand. It does not use the Unity rendering or export code.
+`Tools/preview/run.sh` renders a project as MP4 in both orientations (3840×2160 and 1080×1920, 24 fps) with a software renderer in Docker. Use it to review routes, timing and labels while no Unity build is at hand. It does not use the Unity rendering or export code.
 
 ```powershell
 bash Tools/preview/run.sh Assets/StreamingAssets/TravelAnim/Samples/Australia.travel.json
 bash Tools/preview/run.sh Assets/StreamingAssets/TravelAnim/Samples/Oebisfelde.travel.json --stills 16,76 --out Recordings/stills
 ```
 
-Videos are written to `Recordings/<project>-<size>.mp4`. Close-ups use Sentinel-2 imagery (see below). Tiles are downloaded on the first render and kept in the Docker volume `travelanim-cache`, so later renders work offline (`--offline` fails rather than download). Remove the cache with `docker volume rm travelanim-cache`.
+Videos are written to `Recordings/<project>-<size>.mp4`. Travelled legs stay in the route colour (`style.lineColor`), and only the next leg shows ahead in half-transparent white. After the last stop the camera zooms out to an overview of the journey (`style.overviewCenter`, `{"lat": …, "lon": …}`; default: centre of all stops), holds, then returns to the opening view while the trails fade. The last frame equals the first, so the video loops. Close-ups use Sentinel-2 imagery (see below). Tiles are downloaded on the first render and kept in the Docker volume `travelanim-cache`, so later renders work offline (`--offline` fails rather than download). Remove the cache with `docker volume rm travelanim-cache`.
 
 ## Satellite imagery in close-ups
 

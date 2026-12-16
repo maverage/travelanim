@@ -231,6 +231,13 @@ Gotchas:
 
 ## 9. Status (keep this updated)
 
+- [x] 2026-12-16 (owner request): preview renders are 3840×2160 landscape and 1080×1920 portrait; travelled legs keep the
+  route colour (samples: blue `#1F6FEB`), only the next leg shows ahead (half-transparent white); the outro zooms out to
+  `style.overviewCenter` (Oebisfelde 15.8 N 104.07 E = midpoint of Đồng Văn, Bangkok, Mỹ Tho; Australia 1.63 N 120.05 E =
+  midpoint of BKK, Guangzhou, Sydney), holds, returns to the opening view and fades the trails, so the last frame equals the
+  first (checked: mean difference < 1/255). **Not yet in Unity**: RouteLineRenderer still shows its own trail style and
+  CameraDirector its own outro; `overviewCenter` is stored but unused there.
+
 - [x] 2026-12-16: Close-up satellite imagery. Preview renderer moved to `Tools/preview` (Docker), with cached EOxCloudless 2016 tiles,
   water detection and an embedded credit line; checked on Munich, Huế, Hạ Long, Bangkok, Sydney and Perth stills. Unity side:
   `SatelliteImagery` + Terrain.shader blend + overlay credit, `style.satelliteImagery` (default on), `--tile-cache`, `--offline`.
