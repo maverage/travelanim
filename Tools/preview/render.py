@@ -8,14 +8,17 @@ The globe uses the game's colour, mask and height maps (about 2.4 km per
 pixel). Close-ups blend in Sentinel-2 cloudless 2016 imagery (about 10 m per
 pixel) that is downloaded once into the tile cache; see tiles.py.
 
-Outputs: landscape 3840x2160 and portrait 1080x1920 (rendered at 2x and
-downscaled). The journey ends with an overview (project "style.overviewCenter"
+Outputs (--preset): full = landscape 3840x2160 and portrait 1080x1920 (drawn
+at 2x and downscaled); preview-landscape = 854x480 and preview-portrait =
+480x854, for quick iteration. All presets read the same project file, so
+features stay in sync; only size and scale differ. The journey ends with an overview (project "style.overviewCenter"
 lat/lon, else the centre of all stops), then returns to the opening view
 with the trails fading, so the last frame equals the first.
 
 Usage (inside the container, from the repository root):
   render.py PROJECT.travel.json [--fps 24] [--jobs 6] [--out Recordings]
             [--stills 12.5,80] [--start S --end S] [--offline]
+            [--preset full|preview-landscape|preview-portrait]
 """
 import argparse
 import json
@@ -320,15 +323,21 @@ class Project:
 
 
 # -------------------------------------------------------------------- camera
-S = 2            # render scale: the 1920 design square is drawn at 3840 px
-W = H = 1920 * S
-F = S * 1080 / 2 / math.tan(math.radians(21.5))
-C = np.array([W / 2, H / 2])
-STEP = 8 * S
-_yy, _xx = np.mgrid[0:H:STEP, 0:W:STEP].astype(np.float64)
-XX = (_xx + STEP / 2 - W / 2) / F
-YY = (H / 2 - _yy - STEP / 2) / F
-RAYSQ = 1 + XX * XX + YY * YY
+def set_scale(scale):
+    """Draw the 1920 px design square at 1920*scale px (2 for 4K, 1 for previews)."""
+    global S, W, H, F, C, STEP, XX, YY, RAYSQ
+    S = scale
+    W = H = 1920 * S
+    F = S * 1080 / 2 / math.tan(math.radians(21.5))
+    C = np.array([W / 2, H / 2])
+    STEP = 8 * S
+    yy, xx = np.mgrid[0:H:STEP, 0:W:STEP].astype(np.float64)
+    XX = (xx + STEP / 2 - W / 2) / F
+    YY = (H / 2 - yy - STEP / 2) / F
+    RAYSQ = 1 + XX * XX + YY * YY
+
+
+set_scale(2)
 
 
 class View:
@@ -654,7 +663,9 @@ class Renderer:
         need_top = small.getlength(top_line) + (small.getlength(counter) + 60 * S if counter else 0)
         width = int(52 * S + max(heading.getlength(title), need_top))
         outputs = []
-        for n, out in enumerate([im[420 * S:1500 * S].copy(), im[:, 420 * S:1500 * S].copy()]):
+        for size in SIZES:
+            w, h = (int(x) for x in size.split('x'))
+            out = im[420 * S:1500 * S].copy() if w >= h else im[:, 420 * S:1500 * S].copy()
             if show > 0:
                 before = out.copy()
                 y0, y1, x0 = 48 * S, 171 * S, 50 * S
@@ -671,8 +682,8 @@ class Renderer:
                     out = (before * (1 - show) + out * show).astype(np.uint8)
             if v.request:
                 self.draw_credit(out)
-            if n == 1:  # portrait is drawn at 2x and downscaled
-                out = cv.resize(out, (out.shape[1] // S, out.shape[0] // S), interpolation=cv.INTER_AREA)
+            if out.shape[:2] != (h, w):  # e.g. 4K portrait is drawn at 2x and downscaled
+                out = cv.resize(out, (w, h), interpolation=cv.INTER_AREA)
             outputs.append(out)
         return outputs
 
@@ -703,7 +714,15 @@ class Renderer:
 
 
 # ------------------------------------------------------------------- driver
-SIZES = ['%dx%d' % (1920 * S, 1080 * S), '1080x1920']
+# Output sizes: landscape crops the middle 16:9 band, portrait the middle 9:16 column.
+SIZES = ['3840x2160', '1080x1920']
+PRESETS = {
+    # Final videos (only when asked for: about an hour per project).
+    'full': (2, ['3840x2160', '1080x1920']),
+    # Quick iteration: one orientation at 480p, a quarter of the pixels per frame.
+    'preview-landscape': (1, ['854x480']),
+    'preview-portrait': (1, ['480x854']),
+}
 STATE = {}
 
 
@@ -751,7 +770,12 @@ def main():
     ap.add_argument('--start', type=float, default=0)
     ap.add_argument('--end', type=float)
     ap.add_argument('--offline', action='store_true', help='fail instead of downloading missing tiles')
+    ap.add_argument('--preset', choices=sorted(PRESETS), default='full',
+                    help='output sizes and render scale (default: full = 3840x2160 and 1080x1920)')
     args = ap.parse_args()
+    scale, sizes = PRESETS[args.preset]
+    set_scale(scale)
+    SIZES[:] = sizes
 
     base, distance = build_base()
     cache = tiles.TileCache(str(CACHE / 'Tiles' / 's2cloudless'), offline=args.offline)
