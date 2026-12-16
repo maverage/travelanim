@@ -212,10 +212,6 @@ def load_airports():
     return table
 
 
-def short_airport(name):
-    return name.replace(' International Airport', ' Airport')
-
-
 def hex_rgb(value):
     value = value.lstrip('#')
     return tuple(int(value[k:k + 2], 16) for k in (0, 2, 4))
@@ -277,20 +273,19 @@ class Project:
         self.km_before = np.r_[0, np.cumsum(km)]
         self.km = km
         airports = load_airports()
-        self.airport = []
+        self.airport = []  # IATA code per stop (nearest large airport for city stops)
         for st in stops:
-            hit = airports.get(st.get('code') or '')
-            if hit is None:  # a city stop used for a flight: nearest large or medium airport
-                best = None
-                for name, la, lo, size in airports.values():
+            code = st.get('code') or ''
+            if code not in airports:
+                code, best = None, None
+                for iata, (name, la, lo, size) in airports.items():
                     if size not in 'LM':
                         continue
                     d = math.acos(min(1.0, float(xyz(st) @ xyz({'lat': la, 'lon': lo})))) * 6371
                     rank = (size != 'L', d)  # prefer the large airport (Guangzhou: Baiyun, not Foshan)
-                    if d < 60 and (best is None or rank < best[0]):
-                        best = (rank, name)
-                hit = (best[1],) if best else None
-            self.airport.append(short_airport(hit[0]) if hit else None)
+                    if d < 60 and (best is None or rank < best):
+                        best, code = rank, iata
+            self.airport.append(code)
         self.line = hex_rgb(style.get('lineColor') or '#D7262B')
         # Outro: zoom out to the overview, hold, return to the opening view.
         self.end = self.arr[-1] + self.stay[-1]
@@ -303,12 +298,24 @@ class Project:
         n = len(self.legs)
         self.distances = [zoom[0]] + [max(.8, min(zoom[j - 1], zoom[j])) for j in range(1, n)] + [zoom[-1]]
 
+    def flight(self, k, leg):
+        return 0 <= leg < len(self.modes) and self.modes[leg] == 'Plane' and bool(self.airport[k])
+
     def place(self, k, leg):
-        """Stop name in the context of a leg: airport names for flights, else the place name."""
-        if 0 <= leg < len(self.modes) and self.modes[leg] == 'Plane' and self.airport[k]:
+        """Stop name in the context of a leg: the airport code for flights, else the place name."""
+        if self.flight(k, leg):
             return self.airport[k]
         s = self.stops[k]
         return s['name'] if s.get('code') else (s.get('labelTitle') or s['name'])
+
+    def card(self, k, leg):
+        """Stop card title: "City · CODE" when reached or left by plane."""
+        s = self.stops[k]
+        if s.get('code') and s.get('labelTitle'):
+            return s['labelTitle']
+        if self.flight(k, leg):
+            return s['name'].replace(' Airport', '') + ' · ' + self.airport[k]
+        return self.place(k, leg)
 
     def position(self, i, p):
         path = self.legs[i][0]
@@ -610,7 +617,7 @@ class Renderer:
             s = stops[j]
             x, y = project(P.points[j] * P.R)
             x, y = int(x), int(y)
-            name = P.place(j, j - 1 if j > 0 else 0).upper()
+            name = P.card(j, j - 1 if j > 0 else 0).upper()
             sub = (s.get('labelSubtitle') or s['country']).upper()
             ww = int(max(bold.getlength(name), small.getlength(sub))) + 126 * S
             left, top = x - ww // 2, y - 215 * S

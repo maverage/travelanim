@@ -238,7 +238,7 @@ Gotchas:
 - [x] 2026-12-16 (owner request): `Tools/preview/preview.sh` renders 480p iteration previews (Australia portrait,
   Oebisfelde landscape) from the same project files; full 4K/1080p renders only when the owner asks.
 - [x] 2026-12-16 (owner request): optional `style.showDistance` km counter in the top panel (estimate); flights name both
-  ends by airport, other legs by place. Preview renderer only; **not yet in Unity**'s LabelOverlay.
+  ends by IATA code (cards "City · CODE"), other legs by place. Preview renderer only; **not yet in Unity**'s LabelOverlay.
 - [x] 2026-12-16 (owner request): preview renders are 3840×2160 landscape and 1080×1920 portrait; travelled legs keep the
   route colour (samples: blue `#1F6FEB`), only the next leg shows ahead (half-transparent white); the outro zooms out to
   `style.overviewCenter` (Oebisfelde 15.8 N 104.07 E = midpoint of Đồng Văn, Bangkok, Mỹ Tho; Australia 1.63 N 120.05 E =
