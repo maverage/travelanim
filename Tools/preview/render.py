@@ -302,10 +302,10 @@ class Project:
         return 0 <= leg < len(self.modes) and self.modes[leg] == 'Plane' and bool(self.airport[k])
 
     def place(self, k, leg):
-        """Stop name in the context of a leg: the airport code for flights, else the place name."""
-        if self.flight(k, leg):
-            return self.airport[k]
+        """Stop name in the context of a leg: the airport code for flights and airport stops, else the place name."""
         s = self.stops[k]
+        if self.flight(k, leg) or (s.get('code') and self.airport[k]):
+            return self.airport[k]
         return s['name'] if s.get('code') else (s.get('labelTitle') or s['name'])
 
     def card(self, k, leg):
