@@ -452,7 +452,33 @@ def state(P, t):
     return dict(back, i=end['i'], u=1, p=1)
 
 
-def camera(P, t):
+STEADY_STEP, STEADY_HOLD = .25, 6  # imagery must be wanted for 2 x 6 x 0.25 s to show
+
+
+def raw_weight(P, t):
+    """Imagery weight the view at time t asks for on its own (cached per grid time)."""
+    cache = P.__dict__.setdefault('raw_weights', {})
+    if t not in cache:
+        req = camera(P, t, steady=False).request
+        cache[t] = req[1] if req else 0.0
+    return cache[t]
+
+
+def steady_weight(P, t):
+    """Imagery weight that ignores short bursts.
+
+    During flights and fast zooms a view can ask for imagery for a second
+    before the ground is out of view again, which flashes the imagery colours.
+    The weight is the lowest one asked for within 1.5 s either side, sampled
+    on a fixed grid (so parallel chunks agree) and interpolated between."""
+    k = math.floor(t / STEADY_STEP)
+    e = [min(raw_weight(P, j * STEADY_STEP) for j in range(n - STEADY_HOLD, n + STEADY_HOLD + 1))
+         for n in (k, k + 1)]
+    x = t / STEADY_STEP - k
+    return e[0] * (1 - x) + e[1] * x
+
+
+def camera(P, t, steady=True):
     v = View()
     R = P.R
     st = state(P, t)
@@ -476,6 +502,10 @@ def camera(P, t):
     v.lat = np.degrees(np.arcsin(np.clip(world[:, :, 1] / R, -1, 1)))
     v.lon = np.degrees(np.arctan2(world[:, :, 0], -world[:, :, 2]))
     v.request = imagery_request(v)
+    if steady and v.request:
+        z, weight, box = v.request
+        weight = min(weight, steady_weight(P, t))
+        v.request = (z, weight, box) if weight > .005 else None
     return v
 
 
@@ -531,6 +561,43 @@ def grow(box, margin=.35):
     return max(-89.9, lat0 - dl), min(89.9, lat1 + dl), lon0 - dn, lon1 + dn
 
 
+def remove_haze(graded, image, base):
+    """Base map in place of cloud and haze left in the imagery.
+
+    The 2016 mosaic still has some cloud: a band along one satellite pass over
+    Ireland, whole washed-out tiles over southern China. Broad patches that are
+    pale, grey and much brighter than the base map there are replaced by the
+    base map, which has its own snow, so mountains keep theirs. Worked out at a
+    quarter of the size: only broad patches count, and memory stays low."""
+    h, w = graded.shape[:2]
+    small = (max(1, w // 4), max(1, h // 4))
+    a = cv.GaussianBlur(cv.resize(image, small, interpolation=cv.INTER_AREA).astype(np.float32), (0, 0), 1.5)
+    g = cv.GaussianBlur(cv.resize(graded, small, interpolation=cv.INTER_AREA).astype(np.float32), (0, 0), 1.5)
+    b = cv.GaussianBlur(cv.resize(base, small, interpolation=cv.INTER_AREA).astype(np.float32), (0, 0), 1.5)
+    grey = np.clip((40 - (a.max(axis=2) - a.min(axis=2))) / 15, 0, 1)
+    brighter = np.clip((g.mean(axis=2) - b.mean(axis=2) - 35) / 25, 0, 1)
+    haze = cv.GaussianBlur(cv.dilate(grey * brighter, np.ones((5, 5), np.uint8)), (0, 0), 1.5)
+    if haze.max() <= 0:
+        return graded
+    # The base map is darker and greener than the graded imagery: match it to
+    # the clear imagery around each patch.
+    clear = (1 - haze)[..., None]
+    wide = max(8.0, small[0] / 12)
+    seen = np.clip(cv.GaussianBlur(clear, (0, 0), wide) * 5, 0, 1)[..., None]
+    ratio = (cv.GaussianBlur(g * clear, (0, 0), wide) + 1) / (cv.GaussianBlur(b * clear, (0, 0), wide) + 1)
+    gain = 1 + (ratio - 1) * seen  # no clear imagery nearby: keep the base colour
+    gain = cv.resize(np.clip(gain, .6, 1.6), (w, h), interpolation=cv.INTER_LINEAR)
+    haze = cv.resize(haze, (w, h), interpolation=cv.INTER_LINEAR)
+    haze = haze[..., None]
+    # Keep the imagery's detail (fields, towns, ridges) at a lower contrast and
+    # take the broad colour from the base map, so close-ups do not turn blurry.
+    sigma = max(2.0, w / 400)
+    graded = graded.astype(np.float32)
+    detail = graded - cv.GaussianBlur(graded, (0, 0), sigma)
+    broad = cv.GaussianBlur(base.astype(np.float32), (0, 0), sigma) * gain
+    return np.clip(graded * (1 - haze) + (broad + detail * .6) * haze, 0, 255).astype(np.uint8)
+
+
 # ------------------------------------------------------------------ renderer
 class Renderer:
     def __init__(self, P, base, distance, cache):
@@ -554,10 +621,11 @@ class Renderer:
             lon = m.lon_left + (np.arange(w, dtype=np.float32) + .5) * m.pixel_degrees
             bx = ((lon + 180) % 360 / 360 * BASE_W - .5).astype(np.float32)
             by = ((90 - lat) / 180 * BASE_H - .5).astype(np.float32)
-            signed = cv.remap(self.distance, np.broadcast_to(bx, (h, w)).copy(),
-                              np.broadcast_to(by[:, None], (h, w)).copy(), cv.INTER_LINEAR,
-                              borderMode=cv.BORDER_WRAP)
-            self.graded = grade_imagery(m.image, signed)
+            mx, my = np.broadcast_to(bx, (h, w)).copy(), np.broadcast_to(by[:, None], (h, w)).copy()
+            signed = cv.remap(self.distance, mx, my, cv.INTER_LINEAR, borderMode=cv.BORDER_WRAP)
+            base = cv.remap(self.base, mx, my, cv.INTER_LINEAR, borderMode=cv.BORDER_WRAP)
+            del mx, my
+            self.graded = remove_haze(grade_imagery(m.image, signed), m.image, base)
         x, y = self.mosaic.pixel(v.lat, v.lon)
         valid = self.mosaic.valid
         xy = cv.resize(np.dstack((x, y)).astype(np.float32), (W, H), interpolation=cv.INTER_LINEAR)

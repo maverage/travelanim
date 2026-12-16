@@ -235,6 +235,12 @@ Gotchas:
   `recolor` palette repaints (white ICE, red S-Bahn) in Unity's VehicleLibrary and the preview; in the preview outro the zoom
   leads and the straight turn to the overview starts slowly, keeping the flight paths in view; route lines are hidden only where the globe blocks
   them (flight arcs above the horizon stay visible) and fade during the final zoom in.
+- [x] 2026-12-16 (owner request): preview imagery fixes for the 4K render. Mosaics are capped (110 tiles a side, 1800 in all:
+  OpenCV remap limit and worker memory); views towards the horizon clip the box around the picture centre. Imagery shows only
+  where it is wanted for 1.5 s either side (min over a 0.25 s grid), so flights no longer flash it for a second (e.g. over
+  southern China). Broad pale haze in the 2016 mosaic (a cloud band over Ireland, washed-out tiles in southern China) takes its
+  colour from the base map, matched to the clear imagery around it, and keeps the imagery's detail. Checked on stills; not yet
+  in Unity's `SatelliteImagery`.
 - [x] 2026-12-16 (owner request): per-leg `caption` (replaces the vehicle name; samples: VIP Sleeper Bus Hanoi–Hà Giang and
   Hà Giang–Hạ Long, VIP Limousine Van Hạ Long–Ninh Bình–Hanoi Airport; the former hard-coded preview captions moved into the
   samples) and `flightNumber` for flights (empty in the samples until the owner provides them). Editable in the Studio;
