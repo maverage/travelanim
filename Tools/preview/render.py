@@ -325,31 +325,9 @@ class Project:
         overview = style.get('overviewCenter')
         self.overview = xyz(overview) if overview else norm(self.points.mean(axis=0))
         self.overview_dist = fit_distance(self.overview, self.points, R)
-        self.outro_track = self.track_back()
         zoom = [min(33, max(1.65, length * 1.25)) for _, length in self.legs]
         n = len(self.legs)
         self.distances = [zoom[0]] + [max(.8, min(zoom[j - 1], zoom[j])) for j in range(1, n)] + [zoom[-1]]
-
-    def track_back(self):
-        """Ground track for the outro: back along the last flights of the journey
-        (and the ground legs after them), then on to the overview centre."""
-        j = len(self.legs) - 1
-        while j >= 0 and self.modes[j] != 'Plane':
-            j -= 1
-        while j > 0 and self.modes[j - 1] == 'Plane':
-            j -= 1
-        legs = [norm(path)[::-1] for path, _ in self.legs[max(j, 0):]][::-1]
-        start = legs[-1][-1] if legs else self.points[-1]
-        legs.append(norm(np.array([slerp(start, self.overview, x) for x in np.linspace(0, 1, 60)])))
-        pts = np.vstack(legs)
-        step = np.linalg.norm(np.diff(pts, axis=0), axis=1)
-        dist = np.r_[0, np.cumsum(step)]
-        q = np.linspace(0, dist[-1], 600)
-        track = norm(np.array([np.interp(q, dist, col) for col in pts.T]).T)
-        for _ in range(3):  # round the corners at the airports
-            track = norm(cv.GaussianBlur(track, (1, 61), 14, borderType=cv.BORDER_REPLICATE))
-            track[0], track[-1] = pts[0], pts[-1]
-        return track
 
     def flight(self, k, leg):
         return 0 <= leg < len(self.modes) and self.modes[leg] == 'Plane' and bool(self.airport[k])
@@ -458,15 +436,10 @@ def state(P, t):
     over = dict(end, up=P.overview, radius=P.R, dist=P.overview_dist, angle=0.0, turn=0.0)
     a = t - P.end
     if a < P.out_a:
-        # Zoom out while the camera follows the last flights back towards the overview.
-        # The zoom leads; the turn starts slowly and catches up once the globe is small.
+        # The zoom leads, so the flight paths stay in view; the straight turn to the
+        # overview starts slowly and catches up once the globe is small.
         move = smooth((a - .8) / (P.out_a - .8)) ** 1.8
-        out = blend_state(end, over, move, smooth(a / (P.out_a * .6)))
-        track = P.outro_track
-        k = move * (len(track) - 1)
-        n = min(int(k), len(track) - 2)
-        out['up'] = norm(mix(track[n], track[n + 1], k - n))
-        return out
+        return blend_state(end, over, move, smooth(a / (P.out_a * .6)))
     b = a - P.out_a - P.out_hold
     if b < 0:
         return over

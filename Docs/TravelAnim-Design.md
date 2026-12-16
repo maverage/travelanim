@@ -232,8 +232,8 @@ Gotchas:
 ## 9. Status (keep this updated)
 
 - [x] 2026-12-16 (owner request): samples stop at the Lũng Cú flag tower between Đồng Văn and Yên Minh; vehicle
-  `recolor` palette repaints (white ICE, red S-Bahn) in Unity's VehicleLibrary and the preview; the preview outro zooms
-  out first and then follows the last flights back to the overview; route lines are hidden only where the globe blocks
+  `recolor` palette repaints (white ICE, red S-Bahn) in Unity's VehicleLibrary and the preview; in the preview outro the zoom
+  leads and the straight turn to the overview starts slowly, keeping the flight paths in view; route lines are hidden only where the globe blocks
   them (flight arcs above the horizon stay visible) and fade during the final zoom in.
 - [x] 2026-12-16 (owner request): per-leg `caption` (replaces the vehicle name; samples: VIP Sleeper Bus Hanoi–Hà Giang and
   Hà Giang–Hạ Long, VIP Limousine Van Hạ Long–Ninh Bình–Hanoi Airport; the former hard-coded preview captions moved into the
