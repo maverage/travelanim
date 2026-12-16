@@ -52,6 +52,8 @@ CREDIT = ('Imagery: EOxCloudless 2016 by EOX IT Services GmbH, contains modified
 BASE_W, BASE_H = 16384, 8192   # base atlas, equivalent to imagery level 5
 BASE_LEVEL = 5
 MAX_TILES = 700                # imagery tiles per view before the level drops
+MAX_SIDE = 110                 # mosaic tiles per side: OpenCV remap needs < 32767 px
+MAX_MOSAIC = 1800              # tiles in one (grown) mosaic, to bound worker memory
 
 # Preview-only captions; the Studio has no caption field yet.
 # ---------------------------------------------------------------- base atlas
@@ -502,9 +504,25 @@ def imagery_request(v):
     lonc = v.lon[W // STEP // 2, W // STEP // 2]
     lon = (lon - lonc + 180) % 360 - 180 + lonc
     box = (float(lat.min()), float(lat.max()), float(lon.min()), float(lon.max()))
-    while z > BASE_LEVEL + 1 and len(tiles.tiles_for(z, *box)) > MAX_TILES:
+    while z > BASE_LEVEL + 1 and not mosaic_fits(z, box):
         z -= 1
+    # Views towards the horizon can still see a huge box: keep the part around the
+    # middle of the picture; the far ground falls back to the base map.
+    latc = float(v.lat[W // STEP // 2, W // STEP // 2])
+    while not mosaic_fits(z, box):
+        box = (latc + (box[0] - latc) * .8, latc + (box[1] - latc) * .8,
+               lonc + (box[2] - lonc) * .8, lonc + (box[3] - lonc) * .8)
     return z, weight, box
+
+
+def mosaic_fits(z, box):
+    """True if the view's tiles and the mosaic built around them stay in bounds."""
+    if len(tiles.tiles_for(z, *box)) > MAX_TILES:
+        return False
+    lat0, lat1, lon0, lon1 = grow(box)
+    d = tiles.tile_degrees(z)
+    rows, cols = (lat1 - lat0) / d + 2, (lon1 - lon0) / d + 2
+    return max(rows, cols) <= MAX_SIDE and rows * cols <= MAX_MOSAIC
 
 
 def grow(box, margin=.35):
