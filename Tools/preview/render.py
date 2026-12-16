@@ -28,6 +28,8 @@ import shutil
 import subprocess
 import sys
 import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures.process import BrokenProcessPool
 from multiprocessing import get_context
 from pathlib import Path
 
@@ -807,7 +809,8 @@ def worker(job):
     r = Renderer(STATE['P'], STATE['base'], STATE['distance'], STATE['cache'])
     writers = [subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', size,
                                  '-r', str(fps), '-i', '-', '-c:v', 'libx264', '-threads', '2', '-preset', 'veryfast',
-                                 '-crf', '18', '-pix_fmt', 'yuv420p', os.path.join(folder, '%s-%06d.mp4' % (size, a))],
+                                 '-crf', '18', '-pix_fmt', 'yuv420p', '-f', 'mp4',
+                                 os.path.join(folder, '%s-%06d.mp4.part' % (size, a))],
                                 stdin=subprocess.PIPE) for size in SIZES]
     for n in range(a, b):
         for out, img in zip(writers, r.frame(n / fps)):
@@ -815,6 +818,9 @@ def worker(job):
     for out in writers:
         out.stdin.close()
         assert out.wait() == 0
+    for size in SIZES:  # a segment only counts once it is complete
+        part = os.path.join(folder, '%s-%06d.mp4' % (size, a))
+        os.replace(part + '.part', part)
     return a, b
 
 
@@ -870,10 +876,29 @@ def main():
         shutil.rmtree(folder, ignore_errors=True)
         folder.mkdir(parents=True)
         STATE.update(P=P, base=base, distance=distance, cache=cache)
-        with get_context('fork').Pool(args.jobs) as pool:
-            for done, (a, b) in enumerate(pool.imap_unordered(worker, [(a, b, fps, str(folder)) for a, b in chunks]), 1):
-                print('  %s chunk %d/%d (frames %d-%d), %.0fs' % (P.name, done, len(chunks), a, b,
-                                                                   time.time() - started), flush=True)
+        # A worker that dies (e.g. killed for memory) breaks the pool instead of
+        # hanging it; the missing chunks are then rendered again, up to 3 times.
+        done = 0
+        for attempt in range(3):
+            todo = [(a, b) for a, b in chunks
+                    if not all((folder / ('%s-%06d.mp4' % (size, a))).exists() for size in SIZES)]
+            if not todo:
+                break
+            if attempt:
+                print('  retrying %d chunk(s) after a worker failure' % len(todo), flush=True)
+            try:
+                with ProcessPoolExecutor(args.jobs, mp_context=get_context('fork')) as pool:
+                    jobs = [pool.submit(worker, (a, b, fps, str(folder))) for a, b in todo]
+                    for job in as_completed(jobs):
+                        a, b = job.result()
+                        done += 1
+                        print('  %s chunk %d/%d (frames %d-%d), %.0fs' % (P.name, done, len(chunks), a, b,
+                                                                           time.time() - started), flush=True)
+            except BrokenProcessPool as e:
+                print('  worker failed:', e, flush=True)
+        missing = [a for a, _ in chunks if not all((folder / ('%s-%06d.mp4' % (size, a))).exists() for size in SIZES)]
+        if missing:
+            sys.exit('%s: chunks starting at frames %s failed three times' % (P.name, missing))
         for size in SIZES:
             listing = folder / ('%s.txt' % size)
             listing.write_text(''.join("file '%s-%06d.mp4'\n" % (size, a) for a, _ in chunks))
