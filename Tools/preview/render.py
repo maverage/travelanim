@@ -52,13 +52,6 @@ BASE_LEVEL = 5
 MAX_TILES = 700                # imagery tiles per view before the level drops
 
 # Preview-only captions; the Studio has no caption field yet.
-CAPTIONS = {
-    ('Huế Downtown', 'Da Nang'): 'Hải Vân Pass  /  Train',
-    ('Perth', 'Esperance'): 'Inland drive',
-    ('Esperance', 'Perth'): 'Coastal drive',
-}
-
-
 # ---------------------------------------------------------------- base atlas
 def ocean_colour(d):
     """The globe's stylised ocean for a sea distance d in base texels."""
@@ -276,6 +269,8 @@ class Project:
             self.arr.append(self.arr[-1] + self.stay[j] + x)
         style = project.get('style', {})
         self.modes = [leg['mode'] for leg in project['legs']]
+        # Optional per leg: "caption" replaces the vehicle name, "flightNumber" is shown after it.
+        self.captions = [(leg.get('caption') or '', leg.get('flightNumber') or '') for leg in project['legs']]
         self.show_km = bool(style.get('showDistance'))
         # Leg lengths in km (great circle for flights, the drawn path otherwise).
         km = [length / R * 6371.0 for _, length in self.legs]
@@ -649,7 +644,10 @@ class Renderer:
         vehicle = P.vehicles[i]['name'].replace('Camper van', 'Van')
         if P.vehicles[i]['id'] == 'motorbike':
             vehicle = 'Hà Giang Loop  /  Motorbike'
-        vehicle = CAPTIONS.get((stops[i]['name'], stops[i + 1]['name']), vehicle)
+        caption, flight = P.captions[i]
+        vehicle = caption or vehicle
+        if flight:
+            vehicle += '   /   ' + flight
         if stops[i].get('fireworks') and t < arr[i] + stay[i]:
             title, vehicle = 'Sydney Harbour', 'New Year’s Eve'
         # The panel and progress bar leave as the outro starts.

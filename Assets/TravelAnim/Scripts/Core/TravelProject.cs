@@ -53,6 +53,10 @@ namespace TravelAnim
 		public TransportMode mode = TransportMode.Plane;
 		/// <summary>Vehicle id from vehicles.json (empty = default vehicle for the mode).</summary>
 		public string vehicleId = "";
+		/// <summary>Optional label shown instead of the vehicle name, e.g. "VIP Sleeper Bus".</summary>
+		public string caption = "";
+		/// <summary>Optional flight number shown after the vehicle for flights, e.g. "EK 52".</summary>
+		public string flightNumber = "";
 		[JsonConverter(typeof(StringEnumConverter))]
 		public PathSource pathSource = PathSource.Auto;
 		/// <summary>Travel duration in seconds (0 = automatic, based on distance).</summary>

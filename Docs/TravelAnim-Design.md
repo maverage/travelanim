@@ -231,6 +231,10 @@ Gotchas:
 
 ## 9. Status (keep this updated)
 
+- [x] 2026-12-16 (owner request): per-leg `caption` (replaces the vehicle name; samples: VIP Sleeper Bus Hanoi–Hà Giang and
+  Hà Giang–Hạ Long, VIP Limousine Van Hạ Long–Ninh Bình–Hanoi Airport; the former hard-coded preview captions moved into the
+  samples) and `flightNumber` for flights (empty in the samples until the owner provides them). Editable in the Studio;
+  shown by the preview renderer, **not yet by Unity**'s overlay.
 - [x] 2026-12-16 (owner request): `Tools/preview/preview.sh` renders 480p iteration previews (Australia portrait,
   Oebisfelde landscape) from the same project files; full 4K/1080p renders only when the owner asks.
 - [x] 2026-12-16 (owner request): optional `style.showDistance` km counter in the top panel (estimate); flights name both

@@ -400,6 +400,7 @@
     {
       "mode": "Train",
       "vehicleId": "stadtbahn",
+      "caption": "",
       "duration": 2.5,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -434,6 +435,7 @@
     {
       "mode": "Train",
       "vehicleId": "ice",
+      "caption": "",
       "duration": 3.0,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -471,6 +473,7 @@
     {
       "mode": "Train",
       "vehicleId": "sbahn",
+      "caption": "",
       "duration": 2.5,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -508,16 +511,21 @@
     {
       "mode": "Plane",
       "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "",
       "duration": 5.0
     },
     {
       "mode": "Plane",
       "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "",
       "duration": 5.0
     },
     {
       "mode": "Bus",
       "vehicleId": "bus-city",
+      "caption": "VIP Sleeper Bus",
       "duration": 3.0,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -547,6 +555,7 @@
     {
       "mode": "Motorbike",
       "vehicleId": "motorbike",
+      "caption": "",
       "duration": 2.5,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -576,6 +585,7 @@
     {
       "mode": "Motorbike",
       "vehicleId": "motorbike",
+      "caption": "",
       "duration": 3.0,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -609,6 +619,7 @@
     {
       "mode": "Motorbike",
       "vehicleId": "motorbike",
+      "caption": "",
       "duration": 2.5,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -634,6 +645,7 @@
     {
       "mode": "Motorbike",
       "vehicleId": "motorbike",
+      "caption": "",
       "duration": 2.5,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -667,6 +679,7 @@
     {
       "mode": "Bus",
       "vehicleId": "bus-city",
+      "caption": "VIP Sleeper Bus",
       "duration": 3.5,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -708,6 +721,7 @@
     {
       "mode": "Ship",
       "vehicleId": "ship-cruise",
+      "caption": "",
       "duration": 3.0,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -741,6 +755,7 @@
     {
       "mode": "Ship",
       "vehicleId": "ship-cruise",
+      "caption": "",
       "duration": 2.5,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -774,6 +789,7 @@
     {
       "mode": "Car",
       "vehicleId": "car-van",
+      "caption": "VIP Limousine Van",
       "duration": 3.0,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -807,6 +823,7 @@
     {
       "mode": "Car",
       "vehicleId": "car-van",
+      "caption": "VIP Limousine Van",
       "duration": 3.0,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -836,11 +853,14 @@
     {
       "mode": "Plane",
       "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "",
       "duration": 3.0
     },
     {
       "mode": "Car",
       "vehicleId": "car-taxi",
+      "caption": "",
       "duration": 2.5,
       "pathSource": "Custom",
       "pathInfo": "Illustrative airport taxi to Huế railway station",
@@ -874,6 +894,7 @@
     {
       "mode": "Train",
       "vehicleId": "train-intercity",
+      "caption": "Hải Vân Pass  /  Train",
       "duration": 4.0,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -931,6 +952,7 @@
     {
       "mode": "Car",
       "vehicleId": "car-taxi",
+      "caption": "",
       "duration": 2.5,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -956,6 +978,7 @@
     {
       "mode": "Car",
       "vehicleId": "car-taxi",
+      "caption": "",
       "duration": 2.0,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -981,16 +1004,21 @@
     {
       "mode": "Plane",
       "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "",
       "duration": 3.0
     },
     {
       "mode": "Plane",
       "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "",
       "duration": 2.5
     },
     {
       "mode": "Bus",
       "vehicleId": "bus-city",
+      "caption": "",
       "duration": 2.5,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -1016,6 +1044,7 @@
     {
       "mode": "Bus",
       "vehicleId": "bus-city",
+      "caption": "",
       "duration": 3.0,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -1045,6 +1074,7 @@
     {
       "mode": "Bus",
       "vehicleId": "bus-city",
+      "caption": "",
       "duration": 2.5,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -1070,16 +1100,21 @@
     {
       "mode": "Plane",
       "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "",
       "duration": 3.5
     },
     {
       "mode": "Plane",
       "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "",
       "duration": 2.5
     },
     {
       "mode": "Car",
       "vehicleId": "car-van",
+      "caption": "",
       "duration": 2.0,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -1105,6 +1140,7 @@
     {
       "mode": "Ship",
       "vehicleId": "ship-ferry",
+      "caption": "",
       "duration": 2.5,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -1126,6 +1162,7 @@
     {
       "mode": "Car",
       "vehicleId": "car-van",
+      "caption": "",
       "duration": 3.0,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -1171,6 +1208,7 @@
     {
       "mode": "Car",
       "vehicleId": "car-van",
+      "caption": "",
       "duration": 2.5,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -1216,6 +1254,7 @@
     {
       "mode": "Ship",
       "vehicleId": "ship-ferry",
+      "caption": "",
       "duration": 2.0,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -1237,6 +1276,7 @@
     {
       "mode": "Bus",
       "vehicleId": "bus-city",
+      "caption": "",
       "duration": 3.5,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -1282,6 +1322,7 @@
     {
       "mode": "Train",
       "vehicleId": "metro",
+      "caption": "",
       "duration": 2.5,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -1307,6 +1348,7 @@
     {
       "mode": "Train",
       "vehicleId": "metro",
+      "caption": "",
       "duration": 2.0,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -1332,11 +1374,14 @@
     {
       "mode": "Plane",
       "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "",
       "duration": 4.0
     },
     {
       "mode": "Train",
       "vehicleId": "train-bullet",
+      "caption": "",
       "duration": 3.0,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -1370,6 +1415,7 @@
     {
       "mode": "Train",
       "vehicleId": "train-bullet",
+      "caption": "",
       "duration": 2.5,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -1403,21 +1449,28 @@
     {
       "mode": "Plane",
       "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "",
       "duration": 6.0
     },
     {
       "mode": "Plane",
       "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "",
       "duration": 3.0
     },
     {
       "mode": "Plane",
       "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "",
       "duration": 4.5
     },
     {
       "mode": "Ship",
       "vehicleId": "ship-ferry",
+      "caption": "",
       "duration": 3.0,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -1451,6 +1504,7 @@
     {
       "mode": "Ship",
       "vehicleId": "ship-ferry",
+      "caption": "",
       "duration": 2.5,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -1484,6 +1538,7 @@
     {
       "mode": "Car",
       "vehicleId": "car-suv",
+      "caption": "Inland drive",
       "duration": 4.0,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -1521,6 +1576,7 @@
     {
       "mode": "Car",
       "vehicleId": "car-suv",
+      "caption": "Coastal drive",
       "duration": 5.0,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -1586,16 +1642,21 @@
     {
       "mode": "Plane",
       "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "",
       "duration": 6.0
     },
     {
       "mode": "Plane",
       "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "",
       "duration": 5.0
     },
     {
       "mode": "Train",
       "vehicleId": "ice",
+      "caption": "",
       "duration": 3.0,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
@@ -1625,6 +1686,7 @@
     {
       "mode": "Train",
       "vehicleId": "stadtbahn",
+      "caption": "",
       "duration": 2.5,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",

@@ -130,6 +130,15 @@ namespace TravelAnim
 					leg.vehicleId = options[(options.IndexOf(model) + 1) % options.Count].id;
 					dirty = true;
 				}
+				GUILayout.Label("Caption (empty = vehicle name)");
+				string caption = GUILayout.TextField(leg.caption ?? "");
+				if (caption != leg.caption) { leg.caption = caption; dirty = true; }
+				if (mode == TransportMode.Plane)
+				{
+					GUILayout.Label("Flight number");
+					string flight = GUILayout.TextField(leg.flightNumber ?? "");
+					if (flight != leg.flightNumber) { leg.flightNumber = flight; dirty = true; }
+				}
 				leg.duration = Slider(leg.duration == 0 ? "Duration (auto)" : "Seconds", leg.duration, 0, 30);
 				if (TransportModeInfo.UsesRoads(mode) && GUILayout.Button("Fetch road via OSRM (online)"))
 					Fetch(leg, stop, project.stops[i + 1]);
