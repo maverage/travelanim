@@ -3,3 +3,5 @@
 Tools/compile-check/*.sh text eol=lf
 Tools/compile-check/patches/*.patch text eol=lf
 Tools/docker/*.sh text eol=lf
+Tools/preview/*.sh text eol=lf
+Tools/preview/*.py text eol=lf

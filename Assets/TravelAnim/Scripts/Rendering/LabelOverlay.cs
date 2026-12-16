@@ -13,6 +13,7 @@ namespace TravelAnim
 		readonly List<RectTransform> dots = new List<RectTransform>();
 		readonly List<Image> sparks = new List<Image>();
 		RectTransform fireworks;
+		Text credit;
 		readonly Material material = new Material(Resources.Load<Shader>("TravelAnim/Shaders/OverlayUI"));
 		readonly Font font = Resources.GetBuiltinResource<Font>("Arial.ttf");
 		readonly Texture2D texture = new Texture2D(32, 32, TextureFormat.RGBA32, false);
@@ -63,6 +64,7 @@ namespace TravelAnim
 			}
 			labels.Clear();
 			dots.Clear();
+			credit = null;
 			sparks.Clear();
 			fireworks = null;
 			if (plan.project.stops.Exists(stop => stop.fireworks))
@@ -214,6 +216,38 @@ namespace TravelAnim
 				return true;
 			}
 			return false;
+		}
+
+		// Attribution for imagery, embedded in the video while it is shown (CC BY).
+		public void ShowCredit(string value)
+		{
+			if (string.IsNullOrEmpty(value))
+			{
+				if (credit) credit.gameObject.SetActive(false);
+				return;
+			}
+			if (!credit)
+			{
+				var rect = MakeRect("Credit", root, 1400, 24);
+				rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1, 0);
+				credit = AddGraphic<Text>(rect, Color.white);
+				credit.font = font;
+				credit.fontStyle = FontStyle.Bold;
+				credit.supportRichText = false;
+				credit.alignment = TextAnchor.LowerRight;
+				credit.horizontalOverflow = HorizontalWrapMode.Wrap;
+				var outline = credit.gameObject.AddComponent<Outline>();
+				outline.effectColor = new Color(.05f, .13f, .2f, .85f);
+			}
+			var canvas = (RectTransform)root;
+			float pixel = Mathf.Min(canvas.rect.width, canvas.rect.height) / 1080f;
+			var box = credit.rectTransform;
+			box.sizeDelta = new Vector2(canvas.rect.width - 40 * pixel, 48 * pixel);
+			box.anchoredPosition = new Vector2(-16 * pixel, 14 * pixel);
+			credit.fontSize = Mathf.RoundToInt(15 * pixel);
+			credit.text = value;
+			credit.gameObject.SetActive(true);
+			credit.transform.SetAsLastSibling();
 		}
 
 		public void Dispose()

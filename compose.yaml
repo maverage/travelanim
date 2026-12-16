@@ -41,10 +41,21 @@ services:
       - ./Recordings:/output
     command: ["/samples/Asia.travel.json"]
 
+  preview:
+    build:
+      context: Tools/preview
+    volumes:
+      - .:/repo
+      - travelanim-cache:/repo/Cache
+    command: ["Assets/StreamingAssets/TravelAnim/Samples/Australia.travel.json"]
+
 volumes:
+  travelanim-cache:
+    name: travelanim-cache
   nuget:
   unity-library:
 
 secrets:
+  # Unity Personal licence (.ulf), git-ignored. See README "Unity in Docker".
   unity_license:
-    environment: UNITY_LICENSE
+    file: ${UNITY_LICENSE_FILE:-./Build/Licence/Unity_lic.ulf}

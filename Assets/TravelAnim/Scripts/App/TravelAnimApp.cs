@@ -28,6 +28,7 @@ namespace TravelAnim
 		RouteLineRenderer lines;
 		VehicleRig vehicles;
 		VideoExporter export;
+		SatelliteImagery imagery;
 		readonly FrameState frame = new FrameState();
 		bool batch, playing, dirty, failed;
 		float time;
@@ -61,6 +62,9 @@ namespace TravelAnim
 				labels = new LabelOverlay(target.overlay, transform);
 				lines = new RouteLineRenderer(transform);
 				vehicles = new VehicleRig(library, transform);
+				int cache = Array.IndexOf(args, "--tile-cache");
+				imagery = new SatelliteImagery(cache >= 0 && cache + 1 < args.Length ? args[cache + 1] : SatelliteImagery.DefaultFolder,
+					Array.IndexOf(args, "--offline") < 0);
 				projectFile = System.IO.Path.Combine(Application.persistentDataPath, "Journey.travel.json");
 				LoadProject(batch ? args[index + 1] : Sample);
 				if (batch)
@@ -151,7 +155,14 @@ namespace TravelAnim
 				{
 					lines.Draw(target.globe, plan, frame);
 					vehicles.Draw(target.globe, plan, frame);
+					var image = target.Image;
+					if (project.style.satelliteImagery)
+						imagery.Update(target.globe, plan.worldRadius, image.height,
+							Mathf.Clamp(Mathf.NextPowerOfTwo(Mathf.Max(image.width, image.height) * 2), 2048,
+								Mathf.Min(8192, SystemInfo.maxTextureSize)), blocking: export != null);
+					else imagery.Disable();
 					labels.Draw(target.globe, plan, frame);
+					labels.ShowCredit(imagery.Active ? SatelliteImagery.Credit : null);
 					target.Render();
 				}
 				if (export != null && export.Capture(target.Image))
@@ -186,6 +197,7 @@ namespace TravelAnim
 		void OnDestroy()
 		{
 			EndExport();
+			imagery?.Dispose();
 			labels?.Dispose();
 			lines?.Dispose();
 			target?.Dispose();

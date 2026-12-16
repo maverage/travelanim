@@ -78,6 +78,12 @@ Shader "Custom/Terrain"
 			float4 _AmbientNight, _CityLightAmbient, _FresnelCol;
 			float4 _TestParams;
 
+			// TravelAnim close-up satellite imagery (set globally by SatelliteImagery.cs).
+			sampler2D _TA_DetailTex;
+			float4 _TA_DetailRect; // west lon, south lat, lon span, lat span (degrees)
+			float4 _TA_DetailGrade; // x = saturation, y = brightness
+			float _TA_DetailWeight;
+
 			v2f vert (appdata v)
 			{
 				v2f o;
@@ -120,6 +126,18 @@ Shader "Custom/Terrain"
 					detailNormal = tex2D(_NormalMapEast, tileTexCoord);
 				}
 
+
+				if (_TA_DetailWeight > 0) {
+					float2 lonLat = degrees(pointToLongitudeLatitude(pointOnUnitSphere));
+					float x = lonLat.x - _TA_DetailRect.x;
+					x -= 360 * floor(x / 360);
+					float2 detailUV = float2(x / _TA_DetailRect.z, (lonLat.y - _TA_DetailRect.y) / _TA_DetailRect.w);
+					float4 detail = tex2D(_TA_DetailTex, detailUV);
+					float inside = all(detailUV >= 0) && all(detailUV <= 1);
+					float grey = dot(detail.rgb, float3(0.299, 0.587, 0.114));
+					float3 graded = lerp(grey, detail.rgb, _TA_DetailGrade.x) * _TA_DetailGrade.y;
+					unlitTerrainCol = lerp(unlitTerrainCol, graded, _TA_DetailWeight * detail.a * inside);
+				}
 
 				float3 meshWorldNormal = normalize(i.worldNormal);
 				detailNormal = normalize(detailNormal * 2 - 1);

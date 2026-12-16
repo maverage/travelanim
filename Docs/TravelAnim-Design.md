@@ -66,6 +66,8 @@ Derived requirements, which we decided on ourselves:
 | **FFmpeg is host-configured** via `TRAVELANIM_FFMPEG`, StreamingAssets/TravelAnim, PATH, /usr/local/bin or /opt/homebrew/bin. | A JSON project must not select an executable. Missing FFmpeg falls back to a numbered PNG folder. An invalid explicit environment override is an error. |
 | **Explicit render order** in the Game scene. A runtime initializer creates the app after scene load. CameraDirector sets the camera and sun in early Update, before city lights. LateUpdate renders both cameras and composites the result. | Keeps the globe effects on the main camera, prevents duplicate automatic renders and isolates the Studio UI from the output. |
 | **Camera endpoints match across segments.** The intro and outro interpolate between a stop and the route cap. Travel tracks the vehicle with a sinusoidal pullback. Stops rotate between incoming and outgoing bearings. | Continuous position without a history buffer. The overview computes distance from projected depths and offsets of the sampled points, including altitude, against the narrower FOV. |
+| **Close-ups blend in Sentinel-2 cloudless 2016 imagery** (EOxCloudless, CC BY 4.0, WMTS layer `s2cloudless`, WGS84 grid, up to level 13 ≈ 10 m/px), downloaded per project and cached. Decided with the owner on 2026-12-16. | The globe's maps are ~1.2 km/px, so city-scale shots were blocky. The WGS84 tile grid matches the equirectangular globe maps directly. Only the 2016 vintage is CC BY (later years are non-commercial), so the layer is fixed. Attribution is embedded in the video while imagery is shown. Online only for the first render of an area (an exception to R14, like OSRM); `--offline` uses the cache only. Rejected: OSM vector + DEM relief (more work, flatter look), NASA Blue Marble 500 m (only ~2.4× sharper), zooming out (loses short legs). |
+| **The imagery level is a function of the camera only**: ground footprint of one output pixel at the view centre → level; blend weight ramps in over 1 level above the globe's own resolution. Export builds the mosaic synchronously before each frame. | Preview and export pick the same level per time (R11). The preview builds mosaics in the background and keeps the old one meanwhile, so it may show less detail for a moment. |
 | **Prefer Docker Compose for development tools.** Separate compile, encoder, Unity build and render services. | Keeps the SDK and FFmpeg off the host. Unity builds a Linux Mono player from a writable copy of read-only inputs. Only the editor gets a license secret. The player runs with graphics via Xvfb and Mesa. |
 
 ---
@@ -117,8 +119,9 @@ Scripts/Animation/
 ```
 
 ```
-Scripts/Rendering/  OutputTarget (RTs, overlay camera, composite, occlusion), RouteLineRenderer, LabelOverlay,
-                    VehicleRig, CameraDirector (cinematic, third-person, top-down and sun)
+Scripts/Rendering/  OutputTarget (RTs, overlay camera, composite, occlusion), RouteLineRenderer, LabelOverlay
+                    (labels, fireworks, imagery credit), VehicleRig, CameraDirector (cinematic, third-person, top-down and sun),
+                    SatelliteImagery (tile cache, mosaic texture, _TA_Detail* globals read by Assets/Scripts/Shaders/Game/Terrain.shader)
 Scripts/Export/     VideoExporter (frame capture and PNG), FfmpegPipe (encoder process and audio)
 Scripts/App/        TravelAnimApp (bootstrap, CLI, preview, export), StudioUI (IMGUI partial class)
 ```
@@ -152,6 +155,9 @@ Scripts/App/        TravelAnimApp (bootstrap, CLI, preview, export), StudioUI (I
 | `Data/landmarks.tsv` | 109 | name, cc, lat, lon, kind | Hand-curated (national parks, sights, islands) |
 | `Flags/*.png` | 254 | 640 px wide | From the original game (`Assets/Graphics/Flags`) |
 | `Vehicles/*.obj/.mtl/.png`, `vehicles.json` | 30 models | see §6 | CC0 |
+
+Not bundled: satellite tiles. The Studio caches them under `<persistentDataPath>/TileCache/s2cloudless/<z>/<row>/<col>.jpg`
+(`--tile-cache` overrides), the preview renderer in the Docker volume `travelanim-cache`.
 
 Regenerating: `Tools/build_db.py <outdir>` needs `$TA_WORK/dbsrc/` containing OurAirports `airports.csv` + `countries.csv`
 (raw.githubusercontent.com/davidmegginson/ourairports-data) and the unpacked `geonamescache` PyPI sdist in `dbsrc/gnc`.
@@ -199,6 +205,11 @@ For Unity verification, open Game.unity in 2021.3.2f1 and follow the README smok
   against UnityEngine.Modules 2021.3.33 and the UnityEditor reference from Unity3D.SDK 2021.1.14.1.
   The editor pass rebuilds the project with UNITY_EDITOR and checks the PathCreator, plugin and project editor assemblies separately. uGUI and TextMeshPro are compiled from source with two small patches (`patches/`).
   This catches C# errors only. **Shaders, scene wiring and runtime behaviour are not verified**; they must be tested in Unity.
+- **Preview renderer**: `Tools/preview/run.sh PROJECT.travel.json [--stills t1,t2]` renders MP4s (both orientations) or stills
+  in Docker with Python/OpenCV, independent of Unity (camera, timing and overlay logic are its own approximation). It replaces
+  the ad-hoc scripts that lived in Unity's `Temp/` folder, which Unity clears. Close-up water is detected in the imagery (bluish or
+  smooth near the coast, always sea a few base texels offshore) and drawn in the globe's ocean colours, so coastlines come from
+  the imagery rather than the 2.4 km land mask.
 - Vehicle models were checked visually with `Tools/objpreview.py` / `preview_color.py` (orientation and colours).
 - `Tools/scene_tree.py Assets/Scenes/Game.unity [depth]` prints the scene hierarchy with resolved script names. Use it for scene YAML surgery.
 
@@ -219,6 +230,15 @@ Gotchas:
 - The optional stop boolean `fireworks` defaults to false. LabelOverlay derives the bursts from local Stay time, independent of label visibility. Sydney has a five-second stay and a 2027 subtitle. No wall clock or mutable random particle state is involved.
 
 ## 9. Status (keep this updated)
+
+- [x] 2026-12-16: Close-up satellite imagery. Preview renderer moved to `Tools/preview` (Docker), with cached EOxCloudless 2016 tiles,
+  water detection and an embedded credit line; checked on Munich, Huế, Hạ Long, Bangkok, Sydney and Perth stills. Unity side:
+  `SatelliteImagery` + Terrain.shader blend + overlay credit, `style.satelliteImagery` (default on), `--tile-cache`, `--offline`.
+  Runtime and editor C# compile check passed in Docker. **Unity side untested**: shader compile, colour grade
+  (`_TA_DetailGrade`, untuned), mosaic upload time and preview popping. Unity's ocean is a separate shader, so its coastline stays
+  at mask resolution.
+- [ ] Unity in Docker: `Build/Licence/Unity_v2021.3.2f1.alf` was generated in the GameCI image; waiting for the owner's `.ulf`
+  (`Build/Licence/Unity_lic.ulf`). Then run `docker compose run --rm unity` and `render`.
 
 - [x] Added compose.yaml, Linux build entry point in Assets/TravelAnim/Editor/PlayerBuild.cs and build/render scripts in Tools/docker. See README for commands and paths.
 - [ ] Verify container execution, activation, imported shaders and rendered output. Docker Hub lists the configured ubuntu-2021.3.2f1-base-3 tag. Docker Compose accepted the configuration. This Windows session could not access Docker Desktop engine pipes or the Buildx lock.

@@ -50,7 +50,19 @@ docker compose run --rm --build encoder
 - **compile** runs the repository's setup and runtime/editor C# compilation checks using .NET 8. The image build downloads Unity reference assemblies, uGUI and TextMeshPro. This does not start Unity.
 - **encoder** runs the synthetic FFmpeg test. Find the test clips under `Recordings/EncoderCheck/pipe test <id>/`.
 
-For the actual globe, **unity** builds a Linux player and **render** runs it under Xvfb with Mesa software rendering and FFmpeg. Use a valid license for the Linux editor container. Provide its ULF contents in the local `UNITY_LICENSE` environment variable for the build only. Compose passes it as a secret. Do not commit the license.
+For the actual globe, **unity** builds a Linux player and **render** runs it under Xvfb with Mesa software rendering and FFmpeg.
+
+### Unity licence for Docker
+
+The editor container needs a Unity Personal licence file. `Build/` is git-ignored, so the licence never reaches the repository.
+
+1. Create the activation request in the same image:
+   ```powershell
+   docker run --rm -v "${PWD}/Build/Licence:/licence" -w /licence unityci/editor:ubuntu-2021.3.2f1-base-3 unity-editor -batchmode -nographics -createManualActivationFile -logFile /dev/stdout -quit
+   ```
+   This writes `Build/Licence/Unity_v2021.3.2f1.alf`.
+2. Upload the `.alf` at <https://license.unity3d.com/manual> and save the answer as `Build/Licence/Unity_lic.ulf`. If Unity refuses manual activation for Personal licences, sign in once with Unity Hub and copy `C:\ProgramData\Unity\Unity_lic.ulf` there instead.
+3. Compose passes the file as a secret. To use another path, set `UNITY_LICENSE_FILE`.
 
 ```powershell
 docker compose run --rm unity
@@ -60,6 +72,23 @@ docker compose run --rm --build render
 Run the second command only after a successful build. The default sample writes a video under `Recordings/`. To use another project, put it in `Assets/StreamingAssets/TravelAnim/Samples/` and run `docker compose run --rm render /samples/YourTrip.travel.json`. Any referenced files must be accessible inside the container.
 
 The GameCI image defaults to `unityci/editor:ubuntu-2021.3.2f1-base-3`. If unavailable, set `TRAVELANIM_UNITY_IMAGE` to an image with the same editor version and Linux Mono build support. The build checks the editor version against ProjectVersion.txt. The source mounts are read-only. Unity imports a working copy, caches Library in a named volume and writes the player to `Build/Linux/`. Docker Hub lists the default tag. Container execution and graphics support still need verification.
+
+## Preview renderer (no Unity)
+
+`Tools/preview/run.sh` renders a project as MP4 in both orientations (1920×1080 and 1080×1920, 24 fps) with a software renderer in Docker. Use it to review routes, timing and labels while no Unity build is at hand. It does not use the Unity rendering or export code.
+
+```powershell
+bash Tools/preview/run.sh Assets/StreamingAssets/TravelAnim/Samples/Australia.travel.json
+bash Tools/preview/run.sh Assets/StreamingAssets/TravelAnim/Samples/Oebisfelde.travel.json --stills 16,76 --out Recordings/stills
+```
+
+Videos are written to `Recordings/<project>-<size>.mp4`. Close-ups use Sentinel-2 imagery (see below). Tiles are downloaded on the first render and kept in the Docker volume `travelanim-cache`, so later renders work offline (`--offline` fails rather than download). Remove the cache with `docker volume rm travelanim-cache`.
+
+## Satellite imagery in close-ups
+
+The globe's own colour maps are about 1.2 km per pixel, so they look blocky close up. Close-ups blend in **EOxCloudless 2016** (Sentinel-2 cloudless by EOX IT Services GmbH, CC BY 4.0), at up to about 10 m per pixel. The Studio and the preview renderer both download only the tiles a project needs from `tiles.maps.eox.at` and cache them. The Studio cache is `<persistentDataPath>/TileCache/s2cloudless`; override it with `--tile-cache <folder>`, or pass `--offline` to use cached tiles only. Turn the imagery off per project with `"style": {"satelliteImagery": false}`.
+
+CC BY requires attribution wherever the imagery is shown. While imagery is visible, the video carries the credit line *Imagery: EOxCloudless 2016 by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016, CC BY 4.0*. Keep it in published videos. Only the 2016 layer is CC BY; later EOxCloudless years are non-commercial, so do not switch layers.
 
 ## Smoke tests
 
@@ -72,4 +101,5 @@ The GameCI image defaults to `unityci/editor:ubuntu-2021.3.2f1-base-3`. If unava
 - Original globe, shaders, game data and flags from Sebastian Lague's Geographical Adventures. See [LICENSE](LICENSE).
 - Cities and countries from [GeoNames](https://www.geonames.org/) via geonamescache, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), filtered and reformatted with some country names adjusted. Airports and additional countries from [OurAirports](https://ourairports.com/data/), public domain.
 - CC0 models from Kenney (Car Kit, Train Kit, Watercraft Kit), Quaternius (LowPoly Public Transport), NuclearOsmosis (Jetliner) and drummyfish (32 low poly models). See the vehicle catalogue for individual credits.
+- Close-up satellite imagery: [EOxCloudless 2016](https://cloudless.eox.at) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Downloaded on demand, not bundled.
 - Optional road routing uses [OSRM](https://project-osrm.org/) and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Include appropriate attribution when publishing routes based on that data.

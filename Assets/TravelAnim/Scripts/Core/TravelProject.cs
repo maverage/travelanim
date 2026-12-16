@@ -128,6 +128,8 @@ namespace TravelAnim
 
 		[Header("World")]
 		public bool showCountryBorders = true;
+		/// <summary>Blend in Sentinel-2 imagery in close-ups (downloads and caches tiles).</summary>
+		public bool satelliteImagery = true;
 		/// <summary>Sun direction relative to the camera (degrees). The globe is always lit from the viewer's side.</summary>
 		public float sunAzimuth = -35f;
 		public float sunElevation = 40f;

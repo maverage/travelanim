@@ -1,0 +1,643 @@
+"""Software preview renderer for TravelAnim projects.
+
+Renders a project to MP4 without Unity, so routes, timing and labels can be
+reviewed while the Unity build is unavailable. It does not exercise the Unity
+rendering or export pipeline, and its look only approximates the Studio.
+
+The globe uses the game's colour, mask and height maps (about 2.4 km per
+pixel). Close-ups blend in Sentinel-2 cloudless 2016 imagery (about 10 m per
+pixel) that is downloaded once into the tile cache; see tiles.py.
+
+Usage (inside the container, from the repository root):
+  render.py PROJECT.travel.json [--size 1920x1080 --size 1080x1920]
+            [--fps 24] [--jobs 6] [--out Recordings] [--stills 12.5,80]
+            [--start S --end S] [--offline]
+"""
+import argparse
+import json
+import math
+import os
+import shutil
+import subprocess
+import sys
+import time
+from multiprocessing import get_context
+from pathlib import Path
+
+import cv2 as cv
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tiles  # noqa: E402
+
+Image.MAX_IMAGE_PIXELS = None
+cv.setNumThreads(2)
+
+DATA = Path('Assets/Data')
+ROOT = Path('Assets/StreamingAssets/TravelAnim')
+CACHE = Path('Cache')
+FONT = '/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf'
+CREDIT = ('Imagery: EOxCloudless 2016 by EOX IT Services GmbH, contains modified '
+          'Copernicus Sentinel data 2016, CC BY 4.0')
+BASE_W, BASE_H = 16384, 8192   # base atlas, equivalent to imagery level 5
+BASE_LEVEL = 5
+MAX_TILES = 420                # imagery tiles per view before the level drops
+
+# Preview-only captions; the Studio has no caption field yet.
+CAPTIONS = {
+    ('Huế Downtown', 'Da Nang'): 'Hải Vân Pass  /  Train',
+    ('Perth', 'Esperance'): 'Inland drive',
+    ('Esperance', 'Perth'): 'Coastal drive',
+}
+
+
+# ---------------------------------------------------------------- base atlas
+def ocean_colour(d):
+    """The globe's stylised ocean for a sea distance d in base texels."""
+    d = np.maximum(d, 0)[..., None]
+    return (np.array([14, 64, 100], np.float32) + np.array([26, 103, 87], np.float32) * np.exp(-d / 28)
+            + np.array([8, 19, 25], np.float32) * np.exp(-d / 170))
+
+
+def build_base():
+    """Graded colour atlas and signed coast distance from the game's maps (cached)."""
+    folder = CACHE / 'preview'
+    colour, distance = folder / 'base-v2.png', folder / 'coast-signed-v2.png'
+    if colour.exists() and distance.exists():
+        signed = (cv.imread(str(distance), cv.IMREAD_UNCHANGED).astype(np.float32) - 32768) / 16
+        return cv.imread(str(colour))[:, :, ::-1].copy(), signed
+    print('building base atlas (once)', flush=True)
+    folder.mkdir(parents=True, exist_ok=True)
+    out = np.zeros((BASE_H, BASE_W, 3), np.uint8)
+    mask = np.asarray(Image.open(DATA / 'Mask/Mask 16x8 (thin edges).png'))
+    if mask.ndim == 3:
+        mask = mask[:, :, 0]
+    height = np.asarray(Image.open(DATA / 'Height/Topo Custom3 16x8.png'))
+    if height.ndim == 3:
+        height = height[:, :, 0]
+    land = (mask > 0).astype(np.uint8)
+    # Signed distance to the coast in base texels: positive at sea, negative on land.
+    signed = (cv.distanceTransform(1 - land, cv.DIST_L2, cv.DIST_MASK_PRECISE)
+              - cv.distanceTransform(land, cv.DIST_L2, cv.DIST_MASK_PRECISE))
+    signed = cv.GaussianBlur(signed, (0, 0), 1.2)
+    for side, x0 in [('West', 0), ('East', BASE_W // 2)]:
+        image = Image.open(DATA / 'World Tiles' / ('Colour %s.jpg' % side))
+        image.draft('RGB', (8000, 8000))  # DCT scaling to 8192 x 8192
+        a = np.asarray(image.convert('RGB'))
+        assert a.shape[:2] == (BASE_H, BASE_W // 2), a.shape
+        for y in range(0, BASE_H, 1024):
+            y0, y1 = max(0, y - 8), min(BASE_H, y + 1032)
+            m = land[y0:y1, x0:x0 + BASE_W // 2, None] > 0
+            h = height[y0:y1, x0:x0 + BASE_W // 2].astype(np.float32)
+            shade = np.clip((cv.Sobel(h, 5, 1, 0) + cv.Sobel(h, 5, 0, 1)) * .000043, -.25, .25)[..., None] + 1
+            ground = (a[y0:y1].astype(np.float32) * np.array([1.22, 1.27, 1.05], np.float32)
+                      + np.array([34, 59, 46], np.float32)) * shade
+            ocean = ocean_colour(signed[y0:y1, x0:x0 + BASE_W // 2])
+            block = np.clip(np.where(m, ground, ocean), 0, 255)
+            out[y:y + 1024, x0:x0 + BASE_W // 2] = block[y - y0:y - y0 + 1024]
+    cv.imwrite(str(colour), out[:, :, ::-1])
+    cv.imwrite(str(distance), np.clip(np.round(signed * 16 + 32768), 0, 65535).astype(np.uint16))
+    return out, signed
+
+
+def grade_imagery(image, signed):
+    """Sentinel-2 colours graded towards the base map; sea uses the globe's ocean.
+
+    signed is the coast distance (base texels) on the mosaic grid. Water is
+    told from land by colour (sea is bluer than green land) near the coast,
+    and is always sea a few texels offshore, so the coastline comes from the
+    imagery while the ocean colours match the globe.
+    """
+    a = image.astype(np.float32)
+    grey = a.mean(axis=2, keepdims=True)
+    land = grey + (a - grey) * 1.25
+    land = land * np.array([1.18, 1.22, 1.02], np.float32) + np.array([22, 36, 26], np.float32)
+    lum = grey[:, :, 0]
+    bluish = np.clip((a[:, :, 2] - a[:, :, 1] + 3) / 8, 0, 1)
+    # Water, even muddy water, is smooth; fields, towns and forest are not.
+    mean = cv.GaussianBlur(lum, (0, 0), 3)
+    texture = np.sqrt(np.maximum(cv.GaussianBlur(lum * lum, (0, 0), 3) - mean * mean, 0))
+    smooth_ = np.clip((7 - texture) / 4, 0, 1)
+    dark = np.clip((150 - mean) / 40, 0, 1)
+    # Forest can be smooth too, but it is clearly greener than blue.
+    not_green = np.clip((a[:, :, 2] - a[:, :, 1] + 7) / 4, 0, 1)
+    water = np.clip(bluish + smooth_ * not_green, 0, 1) * smooth_ ** .5 * dark * np.clip((signed + 3) / 2, 0, 1)
+    # Offshore is sea unless the imagery clearly shows land: small islands
+    # (Rottnest) are missing from the game's mask.
+    land_evidence = np.maximum.reduce([np.clip((texture - 9) / 4, 0, 1), np.clip((mean - 125) / 30, 0, 1),
+                                       np.clip((a[:, :, 1] - a[:, :, 2] - 8) / 6, 0, 1)])
+    land_evidence = cv.dilate(land_evidence, np.ones((5, 5), np.uint8))
+    water = np.maximum(water, np.clip((signed - 1) / 5, 0, 1) * (1 - land_evidence))
+    water = cv.GaussianBlur(water, (0, 0), 2.5)[..., None]
+    ripple = np.clip((lum + 1) / (cv.GaussianBlur(lum, (0, 0), 6) + 1), .96, 1.04)[..., None]
+    sea = ocean_colour(signed) * ripple
+    return np.clip(land * (1 - water) + sea * water, 0, 255).astype(np.uint8)
+
+
+# ------------------------------------------------------------------- project
+def norm(v):
+    return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-10)
+
+
+def xyz(s):
+    lat, lon = np.radians([s['lat'], s['lon']])
+    return np.array([np.sin(lon) * np.cos(lat), np.sin(lat), -np.cos(lon) * np.cos(lat)])
+
+
+def smooth(x):
+    x = min(1, max(0, x))
+    return x * x * (3 - 2 * x)
+
+
+def mix(a, b, x):
+    return a + (b - a) * x
+
+
+def ease(t):
+    return t * t / .2952 if t < .18 else 1 - (1 - t) ** 2 / .2952 if t > .82 else (t - .09) / .82
+
+
+def load_obj(folder, mid):
+    """Faces and flat colours of a pre-normalised OBJ vehicle model."""
+    mats, cur = {}, None
+    for line in open(os.path.join(folder, mid + '.mtl'), encoding='utf8'):
+        p = line.split()
+        if not p:
+            continue
+        if p[0] == 'newmtl':
+            cur = p[1]
+            mats[cur] = [1, 1, 1, None]
+        elif p[0] == 'Kd':
+            mats[cur][:3] = map(float, p[1:4])
+        elif p[0] == 'map_Kd':
+            mats[cur][3] = np.asarray(Image.open(os.path.join(folder, p[1])).convert('RGB')) / 255.0
+    v, vt, faces, colours = [], [], [], []
+    for line in open(os.path.join(folder, mid + '.obj'), encoding='utf8'):
+        p = line.split()
+        if not p:
+            continue
+        if p[0] == 'v':
+            v.append(list(map(float, p[1:4])))
+        elif p[0] == 'vt':
+            vt.append(list(map(float, p[1:3])))
+        elif p[0] == 'usemtl':
+            cur = p[1]
+        elif p[0] == 'f':
+            idx = [t.split('/') for t in p[1:]]
+            vi = [int(t[0]) - 1 for t in idx]
+            ti = [int(t[1]) - 1 if len(t) > 1 and t[1] else -1 for t in idx]
+            m = mats.get(cur, [.7, .7, .7, None])
+            for k in range(1, len(vi) - 1):
+                c = np.array(m[:3])
+                if m[3] is not None and ti[0] >= 0:
+                    uv = np.mean([vt[i] for i in (ti[0], ti[k], ti[k + 1])], axis=0)
+                    tex = m[3]
+                    h, w, _ = tex.shape
+                    c = c * tex[int((1 - uv[1] % 1) * (h - 1)), int((uv[0] % 1) * (w - 1))]
+                faces.append((vi[0], vi[k], vi[k + 1]))
+                colours.append(c)
+    return np.array(v), np.array(faces), np.array(colours)
+
+
+class Project:
+    R = 150
+
+    def __init__(self, path):
+        project = json.load(open(path, encoding='utf8'))
+        self.name = Path(path).name.split('.')[0]
+        self.stops = stops = project['stops']
+        self.points = np.array([xyz(s) for s in stops])
+        R = self.R
+        self.legs = []
+        for i, leg in enumerate(project['legs']):
+            pts = np.array([xyz(s) for s in leg['path']]) if leg.get('path') else self.points[i:i + 2]
+            dist = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
+            length = dist[-1] * R
+            q = np.linspace(0, 1, 420)
+            units = norm(np.array([np.interp(q * dist[-1], dist, col) for col in pts.T]).T)
+            for _ in range(3):  # round the illustrative waypoints
+                units = norm(cv.GaussianBlur(units, (1, 25), 5, borderType=cv.BORDER_REPLICATE))
+                units[0], units[-1] = pts[0], pts[-1]
+            path = units * (R + (.2 * length if leg['mode'] == 'Plane' else 0) * np.sin(q * np.pi))[:, None]
+            self.legs.append((path, length))
+        catalogue = {v['id']: v for v in json.load(open(ROOT / 'Vehicles/vehicles.json', encoding='utf8'))['vehicles']}
+        self.vehicles = [catalogue[leg['vehicleId']] for leg in project['legs']]
+        folder = str(ROOT / 'Vehicles')
+        self.models = {x['model']: load_obj(folder, x['model']) for v in self.vehicles for x in v['parts']}
+        self.flags = [Image.open(ROOT / 'Flags' / (s['countryCode'].lower() + '.png')).convert('RGB').resize((63, 42))
+                      for s in stops]
+        self.dur = [leg['duration'] for leg in project['legs']]
+        self.stay = [s.get('stayDuration', 1.25) for s in stops]
+        self.arr = [3]
+        for j, x in enumerate(self.dur):
+            self.arr.append(self.arr[-1] + self.stay[j] + x)
+        self.total = self.arr[-1] + self.stay[-1] + 3
+        zoom = [min(33, max(1.65, length * 1.25)) for _, length in self.legs]
+        n = len(self.legs)
+        self.distances = [zoom[0]] + [max(.8, min(zoom[j - 1], zoom[j])) for j in range(1, n)] + [zoom[-1]]
+
+    def position(self, i, p):
+        path = self.legs[i][0]
+        k = np.clip(p, 0, 1) * (len(path) - 1)
+        j = min(int(k), len(path) - 2)
+        return mix(path[j], path[j + 1], k - j)
+
+
+# -------------------------------------------------------------------- camera
+W = H = 1920
+F = 1080 / 2 / math.tan(math.radians(21.5))
+C = np.array([W / 2, H / 2])
+STEP = 8
+_yy, _xx = np.mgrid[0:H:STEP, 0:W:STEP].astype(np.float64)
+XX = (_xx + STEP / 2 - W / 2) / F
+YY = (H / 2 - _yy - STEP / 2) / F
+RAYSQ = 1 + XX * XX + YY * YY
+
+
+class View:
+    pass
+
+
+def camera(P, t):
+    v = View()
+    R = P.R
+    legs, arr, stay, dur = P.legs, P.arr, P.stay, P.dur
+    i = max(0, min(len(legs) - 1, sum(t >= a for a in arr) - 1))
+    u = min(1, max(0, (t - arr[i] - stay[i]) / dur[i]))
+    p = ease(u)
+    focus = P.position(i, p)
+    wide = 1 - smooth(t / 3) if t < 3 else smooth((t - P.total + 3) / 3)
+    radius = np.linalg.norm(focus)
+    up = norm(focus / radius)
+    east = norm(np.cross(up, [0, 1, 0]))
+    north = np.cross(east, up)
+    turn = .085 * np.sin(t * .58) * (1 - wide)
+    right = east * np.cos(turn) - north * np.sin(turn)
+    north = norm(np.cross(right, up))
+    span = legs[i][1]
+    pull = smooth(span / 2.5) * np.sin(p * np.pi) ** 2
+    base = np.exp(mix(np.log(P.distances[i]), np.log(P.distances[i + 1]), smooth(u)))
+    dist = base + min(100, span * .94) * pull
+    dist = np.exp(mix(np.log(dist), np.log(32), wide))
+    angle = np.radians((24 + 7 * pull) * (1 - wide) * min(1, 15 / dist))
+    back = up * np.cos(angle) - north * np.sin(angle)
+    viewup = up * np.sin(angle) + north * np.cos(angle)
+    eye = up * radius + back * dist
+    ray = XX[:, :, None] * right + YY[:, :, None] * viewup - back
+    b = ray @ eye
+    det = b * b - RAYSQ * (eye @ eye - R * R)
+    world = eye + ray * ((-b - np.sqrt(np.maximum(0, det))) / RAYSQ)[:, :, None]
+    v.__dict__.update(i=i, u=u, p=p, wide=wide, up=up, right=right, north=north, back=back,
+                      viewup=viewup, eye=eye, dist=dist, det=det, world=world)
+    v.lat = np.degrees(np.arcsin(np.clip(world[:, :, 1] / R, -1, 1)))
+    v.lon = np.degrees(np.arctan2(world[:, :, 0], -world[:, :, 2]))
+    v.request = imagery_request(v)
+    return v
+
+
+def imagery_request(v):
+    """Imagery level, blend weight and lat/lon box for a view, or None."""
+    hit = v.det > 0
+    # Footprint of one output pixel in the middle of the picture.
+    c = slice(W // STEP // 2 - 3, W // STEP // 2 + 4)
+    if not hit[c, c].all():
+        return None
+    lat, lon = v.lat[c, c], v.lon[c, c]
+    lon = (lon - lon[3, 3] + 180) % 360 - 180
+    coslat = np.cos(np.radians(lat))
+    dx = np.hypot(np.diff(lat, axis=1), np.diff(lon, axis=1) * coslat[:, 1:])
+    dy = np.hypot(np.diff(lat, axis=0), np.diff(lon, axis=0) * coslat[1:])
+    degpp = float(np.median(np.r_[dx.ravel(), dy.ravel()])) / STEP
+    # cos(lat) also shrinks imagery texels in x, so compare in latitude units.
+    need = math.log2(180 / (tiles.TILE * degpp))
+    weight = min(1.0, max(0.0, (need - BASE_LEVEL - .4) / 1.0))
+    if weight <= 0:
+        return None
+    z = int(min(tiles.MAX_LEVEL, max(BASE_LEVEL + 1, math.ceil(need - .25))))
+    # Box of the visible ground (only the 1080 px square both outputs share
+    # needs full detail, but the crops differ, so take the whole square).
+    lat, lon = v.lat[hit], v.lon[hit]
+    lonc = v.lon[W // STEP // 2, W // STEP // 2]
+    lon = (lon - lonc + 180) % 360 - 180 + lonc
+    box = (float(lat.min()), float(lat.max()), float(lon.min()), float(lon.max()))
+    while z > BASE_LEVEL + 1 and len(tiles.tiles_for(z, *box)) > MAX_TILES:
+        z -= 1
+    return z, weight, box
+
+
+def grow(box, margin=.35):
+    lat0, lat1, lon0, lon1 = box
+    dl, dn = (lat1 - lat0) * margin + .01, (lon1 - lon0) * margin + .01
+    return max(-89.9, lat0 - dl), min(89.9, lat1 + dl), lon0 - dn, lon1 + dn
+
+
+# ------------------------------------------------------------------ renderer
+class Renderer:
+    def __init__(self, P, base, distance, cache):
+        self.P, self.base, self.distance, self.cache = P, base, distance, cache
+        self.mosaic = None
+        self.graded = None
+        self.bold = ImageFont.truetype(FONT, 32)
+        self.small = ImageFont.truetype(FONT, 22)
+        self.heading = ImageFont.truetype(FONT, 36)
+        self.credit = ImageFont.truetype(FONT, 15)
+
+    def imagery(self, v):
+        z, weight, box = v.request
+        if self.mosaic is None or not self.mosaic.contains(z, *box):
+            m = self.mosaic = tiles.Mosaic(self.cache, z, *grow(box))
+            h, w = m.image.shape[:2]
+            lat = m.lat_top - (np.arange(h, dtype=np.float32) + .5) * m.pixel_degrees
+            lon = m.lon_left + (np.arange(w, dtype=np.float32) + .5) * m.pixel_degrees
+            bx = ((lon + 180) % 360 / 360 * BASE_W - .5).astype(np.float32)
+            by = ((90 - lat) / 180 * BASE_H - .5).astype(np.float32)
+            signed = cv.remap(self.distance, np.broadcast_to(bx, (h, w)).copy(),
+                              np.broadcast_to(by[:, None], (h, w)).copy(), cv.INTER_LINEAR,
+                              borderMode=cv.BORDER_WRAP)
+            self.graded = grade_imagery(m.image, signed)
+        x, y = self.mosaic.pixel(v.lat, v.lon)
+        valid = self.mosaic.valid
+        xy = cv.resize(np.dstack((x, y)).astype(np.float32), (W, H), interpolation=cv.INTER_LINEAR)
+        im = cv.remap(self.graded, xy, None, cv.INTER_LINEAR, borderMode=cv.BORDER_REPLICATE)
+        ok = cv.remap(valid, xy, None, cv.INTER_LINEAR, borderMode=cv.BORDER_CONSTANT, borderValue=0)
+        return im, ok, weight
+
+    def frame(self, t):
+        P, R = self.P, self.P.R
+        v = camera(P, t)
+        i, p, eye, back, right, viewup = v.i, v.p, v.eye, v.back, v.right, v.viewup
+        legs, arr, stay, dur, stops, points = P.legs, P.arr, P.stay, P.dur, P.stops, P.points
+
+        def project(q):
+            rel = q - eye
+            z = rel @ (-back)
+            return C + F * (rel @ np.array([right, -viewup]).T) / np.maximum(.05, z[..., None])
+
+        world = v.world
+        x = (np.arctan2(world[:, :, 0], -world[:, :, 2]) / (2 * np.pi) + .5) * BASE_W - .5
+        y = (.5 - np.arcsin(np.clip(world[:, :, 1] / R, -1, 1)) / np.pi) * BASE_H - .5
+        if x.max() - x.min() > BASE_W / 2:
+            # Interpolate directions before taking longitude across the date line.
+            x = cv.phase(cv.resize(world[:, :, 2].astype('f'), (W, H)),
+                         cv.resize(-world[:, :, 0].astype('f'), (W, H))) * (BASE_W / (2 * np.pi)) - .5
+            xy = cv.merge([x, cv.resize(y.astype('f'), (W, H))])
+        else:
+            xy = cv.resize(np.dstack((x, y)).astype('f'), (W, H), interpolation=cv.INTER_LINEAR)
+        im = cv.remap(self.base, xy, None, cv.INTER_LINEAR, borderMode=cv.BORDER_WRAP)
+        if v.request:
+            detail, ok, weight = self.imagery(v)
+            alpha = (ok.astype(np.float32) * (weight / 255))[:, :, None]
+            im = (im * (1 - alpha) + detail * alpha).astype(np.uint8)
+        if v.det.min() < 0:
+            sky = cv.resize(v.det.astype('float32'), (W, H)) < 0
+            im[sky] = (11, 28, 46)
+        # routes
+        for j in range(max(i - 2, 0), i + 1):
+            path, _ = legs[j]
+            k = 419 if j < i else int(419 * p)
+            proj = project(path)
+            vis = ((path - eye) @ (-back) > .1) & ((path @ eye) > R * R * .97)
+            line = np.rint(proj).astype('int32')
+            if j == i:
+                cv.polylines(im, [line[k:]], False, (255, 253, 229), 3, cv.LINE_AA)
+            if k > 0:
+                runs = np.flatnonzero(np.diff(np.r_[False, vis[:k + 1], False])).reshape(-1, 2)
+                chunks = [line[a:b] for a, b in runs if b > a + 1]
+                if j < i:
+                    cv.polylines(im, chunks, False, (246, 228, 170), 3, cv.LINE_AA)
+                else:
+                    for width, clr in [(12, (249, 244, 227)), (8, (224, 42, 49))]:
+                        cv.polylines(im, chunks, False, clr, width, cv.LINE_AA)
+        for pt in project(points[i:i + 2] * R):
+            if max(abs(pt)) < 2500:
+                pt = tuple(pt.round().astype(int))
+                cv.circle(im, pt, 9, (255, 255, 255), -1, cv.LINE_AA)
+                cv.circle(im, pt, 6, (215, 41, 46), -1, cv.LINE_AA)
+        self.vehicle(im, v, t, project)
+        return self.overlay(im, v, t, project)
+
+    def vehicle(self, im, v, t, project):
+        P = self.P
+        i, p, arr, stay = v.i, v.p, P.arr, P.stay
+        show = smooth((t - arr[i] - stay[i] + .55) / .5) * (1 - smooth((t - arr[i + 1] + .05) / .55))
+        if i > 0 and t < arr[i] + .55:
+            i0, pp, show = i - 1, 1, 1 - smooth((t - arr[i] + .05) / .55)
+        else:
+            i0, pp = i, p
+        if show <= .005:
+            return
+        veh = P.vehicles[i0]
+        unit = v.dist / F * (112 if veh['mode'] == 'Train' else 177 if veh['mode'] == 'Plane' else 124) * show
+        if veh['mode'] == 'Train':
+            unit = min(P.legs[i0][1] * .5, unit)
+        light = norm(v.up - v.right * .45 + v.north * .55)
+        for car in reversed(range(min(len(veh['parts']), 3))):
+            at = pp - car * unit * 1.03 / P.legs[i0][1]
+            if at < 0:
+                continue
+            part = veh['parts'][car]
+            verts, faces, colours = P.models[part['model']]
+            if part.get('reverse'):
+                verts = verts * [-1, 1, -1]
+            pos = P.position(i0, at)
+            fw = norm(P.position(i0, at + .005) - P.position(i0, at - .005))
+            side = norm(np.cross(norm(pos), fw))
+            vert = np.cross(fw, side)
+            V = pos + unit * (verts @ np.array([-side, vert, fw]))  # OBJ is right-handed
+            tr = V[faces]
+            ns = norm(np.cross(tr[:, 1] - tr[:, 0], tr[:, 2] - tr[:, 0]))
+            inten = .62 + .5 * np.abs(ns @ light)
+            cols = np.clip(colours * inten[:, None] * 255, 0, 255).astype('uint8').tolist()
+            pts = np.round(project(V) * 4).astype('int32')[faces]
+            for f in np.argsort(tr.mean(axis=1) @ v.back):
+                cv.fillConvexPoly(im, pts[f], cols[f], cv.LINE_AA, 2)
+
+    def overlay(self, im, v, t, project):
+        P = self.P
+        i, p, arr, stay, stops = v.i, v.p, P.arr, P.stay, P.stops
+        ink, paper = (13, 34, 52), (255, 253, 246)
+        bold, small, heading = self.bold, self.small, self.heading
+        j = i + 1 if t > arr[i + 1] - .4 else i
+        if (t < arr[j] + stay[j] + .3 or j == len(stops) - 1) and np.max(abs(project(P.points[j] * P.R) - C)) < 225:
+            s = stops[j]
+            x, y = project(P.points[j] * P.R)
+            x, y = int(x), int(y)
+            name = (s.get('labelTitle') or s['name']).upper()
+            sub = (s.get('labelSubtitle') or s['country']).upper()
+            ww = int(max(bold.getlength(name), small.getlength(sub))) + 126
+            left, top = x - ww // 2, y - 215
+            if not (435 <= left <= 1485 - ww and 435 <= top <= 1370):
+                left, top = 960 - ww // 2, 745
+            card = Image.fromarray(im[top:top + 115, left:left + ww])
+            draw = ImageDraw.Draw(card)
+            draw.rounded_rectangle((0, 0, ww - 1, 99), 18, paper)
+            draw.polygon([(ww // 2 - 14, 97), (ww // 2 + 14, 97), (ww // 2, 114)], paper)
+            card.paste(P.flags[j], (18, 28))
+            draw.text((99, 8), name, font=bold, fill=ink)
+            draw.text((99, 53), sub, font=small, fill=ink)
+            im[top:top + 115, left:left + ww] = np.asarray(card)
+            if s.get('fireworks'):
+                for h in range(10):
+                    a = t - arr[j] - h * .41
+                    if 0 < a < 1.15:
+                        cx = 590 + (h * 157 % 167) if h % 2 == 0 else 1160 + (h * 173 % 190)
+                        cy = 600 + h * 103 % 380
+                        for q in range(36):
+                            theta = q * math.pi / 18 + h
+                            r = 163 * (1 - math.exp(-2 * a)) * (.68 + .32 * (q % 2))
+                            dx, dy = r * math.cos(theta), r * math.sin(theta)
+                            cv.line(im, (round(cx + dx * .85), round(cy + dy * .85 + 60 * a * a)),
+                                    (round(cx + dx), round(cy + dy + 60 * a * a)),
+                                    [(255, 222, 102), (122, 253, 231), (255, 141, 147)][h % 3],
+                                    max(1, int(6 - 5 * a)), cv.LINE_AA)
+
+        def short(k):
+            return stops[k].get('code') or stops[k].get('labelTitle') or stops[k]['name']
+        title = short(i) + '  →  ' + short(i + 1)
+        vehicle = P.vehicles[i]['name'].replace('Camper van', 'Van')
+        if P.vehicles[i]['id'] == 'motorbike':
+            vehicle = 'Hà Giang Loop  /  Motorbike'
+        vehicle = CAPTIONS.get((stops[i]['name'], stops[i + 1]['name']), vehicle)
+        if stops[i].get('fireworks') and t < arr[i] + stay[i]:
+            title, vehicle = 'Sydney Harbour', 'New Year’s Eve'
+        width = int(104 + max(heading.getlength(title), small.getlength(vehicle.upper()) + 100))
+        outputs = []
+        for out in [im[420:1500].copy(), im[:, 420:1500].copy()]:
+            hud = Image.fromarray(out[48:171, 50:50 + width])
+            draw = ImageDraw.Draw(hud)
+            draw.rounded_rectangle((0, 0, width - 1, 122), 20, ink)
+            draw.text((26, 16), f'{i + 1:02d}   /   ' + vehicle.upper(), font=small, fill=(122, 230, 205))
+            draw.text((26, 54), title, font=heading, fill=paper)
+            out[48:171, 50:50 + width] = np.asarray(hud)
+            if v.request:
+                self.draw_credit(out)
+            out[-7:, :int(out.shape[1] * p)] = (123, 238, 207)
+            outputs.append(out)
+        return outputs
+
+    def draw_credit(self, out):
+        h, w = out.shape[:2]
+        width = int(self.credit.getlength(CREDIT)) + 16
+        if width > w - 20:
+            return self.draw_credit_lines(out)
+        box = Image.fromarray(out[h - 36:h - 12, w - width - 10:w - 10])
+        ImageDraw.Draw(box).text((8, 3), CREDIT, font=self.credit, fill=(255, 255, 255), stroke_width=2,
+                                 stroke_fill=(13, 34, 52))
+        out[h - 36:h - 12, w - width - 10:w - 10] = np.asarray(box)
+
+    def draw_credit_lines(self, out):
+        h, w = out.shape[:2]
+        lines = ['Imagery: EOxCloudless 2016 by EOX IT Services GmbH,',
+                 'contains modified Copernicus Sentinel data 2016, CC BY 4.0']
+        width = int(max(self.credit.getlength(x) for x in lines)) + 16
+        box = Image.fromarray(out[h - 56:h - 12, w - width - 10:w - 10])
+        draw = ImageDraw.Draw(box)
+        for n, text in enumerate(lines):
+            draw.text((8, 3 + 20 * n), text, font=self.credit, fill=(255, 255, 255), stroke_width=2,
+                      stroke_fill=(13, 34, 52))
+        out[h - 56:h - 12, w - width - 10:w - 10] = np.asarray(box)
+
+
+# ------------------------------------------------------------------- driver
+SIZES = ['1920x1080', '1080x1920']
+STATE = {}
+
+
+def plan_tiles(P, frames, fps, chunks):
+    """Every imagery tile the render will read, in the order it is built."""
+    keys = set()
+    for a, b in chunks:
+        current = None
+        for n in range(a, b):
+            req = camera(P, n / fps).request
+            if not req:
+                continue
+            z, _, box = req
+            if current is None or not (current[0] == z and current[1][0] <= box[0] and box[1] <= current[1][1]
+                                       and current[1][2] <= box[2] and box[3] <= current[1][3]):
+                grown = grow(box)
+                current = (z, grown)
+                keys.update(tiles.tiles_for(z, *grown))
+    return keys
+
+
+def worker(job):
+    a, b, fps, folder = job
+    r = Renderer(STATE['P'], STATE['base'], STATE['distance'], STATE['cache'])
+    writers = [subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', size,
+                                 '-r', str(fps), '-i', '-', '-c:v', 'libx264', '-threads', '2', '-preset', 'veryfast',
+                                 '-crf', '17', '-pix_fmt', 'yuv420p', os.path.join(folder, '%s-%06d.mp4' % (size, a))],
+                                stdin=subprocess.PIPE) for size in SIZES]
+    for n in range(a, b):
+        for out, img in zip(writers, r.frame(n / fps)):
+            out.stdin.write(memoryview(np.ascontiguousarray(img)).cast('B'))
+    for out in writers:
+        out.stdin.close()
+        assert out.wait() == 0
+    return a, b
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('projects', nargs='+')
+    ap.add_argument('--fps', type=int, default=24)
+    ap.add_argument('--jobs', type=int, default=max(1, (os.cpu_count() or 2) - 2))
+    ap.add_argument('--out', default='Recordings')
+    ap.add_argument('--stills', help='comma-separated times in seconds: write JPEG stills only')
+    ap.add_argument('--start', type=float, default=0)
+    ap.add_argument('--end', type=float)
+    ap.add_argument('--offline', action='store_true', help='fail instead of downloading missing tiles')
+    args = ap.parse_args()
+
+    base, distance = build_base()
+    cache = tiles.TileCache(str(CACHE / 'Tiles' / 's2cloudless'), offline=args.offline)
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    for path in args.projects:
+        P = Project(path)
+        if args.stills:
+            r = Renderer(P, base, distance, cache)
+            times = [float(x) for x in args.stills.split(',')]
+            keys = set()
+            for t in times:
+                req = camera(P, t).request
+                if req:
+                    keys.update(tiles.tiles_for(req[0], *grow(req[2])))
+            cache.prefetch(keys)
+            for t in times:
+                for size, img in zip(SIZES, r.frame(t)):
+                    name = out / ('%s-%s-%06.2f.jpg' % (P.name, size, t))
+                    cv.imwrite(str(name), img[:, :, ::-1], [cv.IMWRITE_JPEG_QUALITY, 92])
+                    print(name, flush=True)
+            continue
+        fps = args.fps
+        first = round(args.start * fps)
+        last = round((args.end if args.end is not None else P.total) * fps)
+        per = max(24, -(-(last - first) // (args.jobs * 3)))
+        chunks = [(a, min(last, a + per)) for a in range(first, last, per)]
+        started = time.time()
+        keys = plan_tiles(P, range(first, last), fps, chunks)
+        print('%s: %d frames, %d imagery tiles needed' % (P.name, last - first, len(keys)), flush=True)
+        fetched = cache.prefetch(keys, lambda d, n: print('  downloaded %d / %d' % (d, n), flush=True))
+        print('  %d tiles downloaded, %d unavailable' % (fetched - cache.missing, cache.missing), flush=True)
+        folder = CACHE / 'preview' / ('segments-' + P.name)
+        shutil.rmtree(folder, ignore_errors=True)
+        folder.mkdir(parents=True)
+        STATE.update(P=P, base=base, distance=distance, cache=cache)
+        with get_context('fork').Pool(args.jobs) as pool:
+            for done, (a, b) in enumerate(pool.imap_unordered(worker, [(a, b, fps, str(folder)) for a, b in chunks]), 1):
+                print('  %s chunk %d/%d (frames %d-%d), %.0fs' % (P.name, done, len(chunks), a, b,
+                                                                   time.time() - started), flush=True)
+        for size in SIZES:
+            listing = folder / ('%s.txt' % size)
+            listing.write_text(''.join("file '%s-%06d.mp4'\n" % (size, a) for a, _ in chunks))
+            target = out / ('%s-%s.mp4' % (P.name, size))
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(listing),
+                            '-c', 'copy', '-movflags', '+faststart', str(target)], check=True)
+            print('  wrote', target, flush=True)
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+if __name__ == '__main__':
+    main()
