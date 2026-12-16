@@ -10,7 +10,7 @@ pixel) that is downloaded once into the tile cache; see tiles.py.
 
 Outputs (--preset): full = landscape 3840x2160 and portrait 1080x1920 (drawn
 at 2x and downscaled); preview-landscape = 854x480 and preview-portrait =
-480x854, for quick iteration. All presets read the same project file, so
+480x854 (drawn at 960x540), for quick iteration. All presets read the same project file, so
 features stay in sync; only size and scale differ. The journey ends with an overview (project "style.overviewCenter"
 lat/lon, else the centre of all stops), then returns to the opening view
 with the trails fading, so the last frame equals the first.
@@ -326,17 +326,22 @@ class Project:
 
 # -------------------------------------------------------------------- camera
 def set_scale(scale):
-    """Draw the 1920 px design square at 1920*scale px (2 for 4K, 1 for previews)."""
+    """Draw the 1920 px design square at 1920*scale px (2 for 4K, 0.5 for 480p previews)."""
     global S, W, H, F, C, STEP, XX, YY, RAYSQ
     S = scale
-    W = H = 1920 * S
+    W = H = int(1920 * S)
     F = S * 1080 / 2 / math.tan(math.radians(21.5))
     C = np.array([W / 2, H / 2])
-    STEP = 8 * S
+    STEP = int(8 * S)
     yy, xx = np.mgrid[0:H:STEP, 0:W:STEP].astype(np.float64)
     XX = (xx + STEP / 2 - W / 2) / F
     YY = (H / 2 - yy - STEP / 2) / F
     RAYSQ = 1 + XX * XX + YY * YY
+
+
+def px(v):
+    """A length of the 1920 px design in output pixels."""
+    return int(round(v * S))
 
 
 set_scale(2)
@@ -466,11 +471,11 @@ class Renderer:
         self.P, self.base, self.distance, self.cache = P, base, distance, cache
         self.mosaic = None
         self.graded = None
-        self.bold = ImageFont.truetype(FONT, 32 * S)
-        self.small = ImageFont.truetype(FONT, 22 * S)
-        self.heading = ImageFont.truetype(FONT, 36 * S)
-        self.credit = ImageFont.truetype(FONT, 15 * S)
-        self.flags = [f.resize((63 * S, 42 * S)) for f in P.flags]
+        self.bold = ImageFont.truetype(FONT, px(32))
+        self.small = ImageFont.truetype(FONT, px(22))
+        self.heading = ImageFont.truetype(FONT, px(36))
+        self.credit = ImageFont.truetype(FONT, px(15))
+        self.flags = [f.resize((px(63), px(42))) for f in P.flags]
         self.first = None
         self.fonts = {36: self.heading}
 
@@ -555,10 +560,10 @@ class Renderer:
             im[mask] = (im[mask] * .5 + ahead[mask] * .5).astype(np.uint8)
         if not outro:
             for pt in project(points[i:i + 2] * R):
-                if max(abs(pt)) < 2500 * S:
+                if max(abs(pt)) < px(2500):
                     pt = tuple(pt.round().astype(int))
-                    cv.circle(im, pt, 9 * S, (255, 255, 255), -1, cv.LINE_AA)
-                    cv.circle(im, pt, 6 * S, P.line, -1, cv.LINE_AA)
+                    cv.circle(im, pt, px(9), (255, 255, 255), -1, cv.LINE_AA)
+                    cv.circle(im, pt, px(6), P.line, -1, cv.LINE_AA)
         if trails < 1:
             im = (globe * (1 - trails) + im * trails).astype(np.uint8)
         self.vehicle(im, v, t, project)
@@ -613,24 +618,24 @@ class Renderer:
         ink, paper = (13, 34, 52), (255, 253, 246)
         bold, small, heading = self.bold, self.small, self.heading
         j = i + 1 if t > arr[i + 1] - .4 else i
-        if t < arr[j] + stay[j] + .3 and np.max(abs(project(P.points[j] * P.R) - C)) < 225 * S:
+        if t < arr[j] + stay[j] + .3 and np.max(abs(project(P.points[j] * P.R) - C)) < px(225):
             s = stops[j]
             x, y = project(P.points[j] * P.R)
             x, y = int(x), int(y)
             name = P.card(j, j - 1 if j > 0 else 0).upper()
             sub = (s.get('labelSubtitle') or s['country']).upper()
-            ww = int(max(bold.getlength(name), small.getlength(sub))) + 126 * S
-            left, top = x - ww // 2, y - 215 * S
-            if not (435 * S <= left <= 1485 * S - ww and 435 * S <= top <= 1370 * S):
-                left, top = 960 * S - ww // 2, 745 * S
-            hh = 115 * S
+            ww = int(max(bold.getlength(name), small.getlength(sub))) + px(126)
+            left, top = x - ww // 2, y - px(215)
+            if not (px(435) <= left <= px(1485) - ww and px(435) <= top <= px(1370)):
+                left, top = px(960) - ww // 2, px(745)
+            hh = px(115)
             card = Image.fromarray(im[top:top + hh, left:left + ww])
             draw = ImageDraw.Draw(card)
-            draw.rounded_rectangle((0, 0, ww - 1, 99 * S), 18 * S, paper)
-            draw.polygon([(ww // 2 - 14 * S, 97 * S), (ww // 2 + 14 * S, 97 * S), (ww // 2, 114 * S)], paper)
-            card.paste(self.flags[j], (18 * S, 28 * S))
-            draw.text((99 * S, 8 * S), name, font=bold, fill=ink)
-            draw.text((99 * S, 53 * S), sub, font=small, fill=ink)
+            draw.rounded_rectangle((0, 0, ww - 1, px(99)), px(18), paper)
+            draw.polygon([(ww // 2 - px(14), px(97)), (ww // 2 + px(14), px(97)), (ww // 2, px(114))], paper)
+            card.paste(self.flags[j], (px(18), px(28)))
+            draw.text((px(99), px(8)), name, font=bold, fill=ink)
+            draw.text((px(99), px(53)), sub, font=small, fill=ink)
             im[top:top + hh, left:left + ww] = np.asarray(card)
             if s.get('fireworks'):
                 for h in range(10):
@@ -665,24 +670,24 @@ class Renderer:
             counter = '{:,.0f} km'.format(P.km_before[i] + P.km[i] * p).upper()
         # Long airport names shrink the title to fit the portrait width.
         heading = self.fit(title, 36, (1080 - 100 - 52) * S)
-        need_top = small.getlength(top_line) + (small.getlength(counter) + 60 * S if counter else 0)
-        width = int(52 * S + max(heading.getlength(title), need_top))
+        need_top = small.getlength(top_line) + (small.getlength(counter) + px(60) if counter else 0)
+        width = int(px(52) + max(heading.getlength(title), need_top))
         outputs = []
         for size in SIZES:
             w, h = (int(x) for x in size.split('x'))
-            out = im[420 * S:1500 * S].copy() if w >= h else im[:, 420 * S:1500 * S].copy()
+            out = im[px(420):px(1500)].copy() if w >= h else im[:, px(420):px(1500)].copy()
             if show > 0:
                 before = out.copy()
-                y0, y1, x0 = 48 * S, 171 * S, 50 * S
+                y0, y1, x0 = px(48), px(171), px(50)
                 hud = Image.fromarray(out[y0:y1, x0:x0 + width])
                 draw = ImageDraw.Draw(hud)
-                draw.rounded_rectangle((0, 0, width - 1, 122 * S), 20 * S, ink)
-                draw.text((26 * S, 16 * S), top_line, font=small, fill=(122, 230, 205))
+                draw.rounded_rectangle((0, 0, width - 1, px(122)), px(20), ink)
+                draw.text((px(26), px(16)), top_line, font=small, fill=(122, 230, 205))
                 if counter:
-                    draw.text((width - 26 * S, 16 * S), counter, font=small, fill=paper, anchor='ra')
-                draw.text((26 * S, 54 * S), title, font=heading, fill=paper)
+                    draw.text((width - px(26), px(16)), counter, font=small, fill=paper, anchor='ra')
+                draw.text((px(26), px(54)), title, font=heading, fill=paper)
                 out[y0:y1, x0:x0 + width] = np.asarray(hud)
-                out[-7 * S:, :int(out.shape[1] * p)] = (123, 238, 207)
+                out[-px(7):, :int(out.shape[1] * p)] = (123, 238, 207)
                 if show < 1:
                     out = (before * (1 - show) + out * show).astype(np.uint8)
             if v.request:
@@ -694,26 +699,26 @@ class Renderer:
 
     def fit(self, text, size, limit):
         while size > 18:
-            font = self.fonts.get(size) or self.fonts.setdefault(size, ImageFont.truetype(FONT, size * S))
+            font = self.fonts.get(size) or self.fonts.setdefault(size, ImageFont.truetype(FONT, px(size)))
             if font.getlength(text) <= limit:
                 return font
             size -= 2
-        return self.fonts.get(size) or self.fonts.setdefault(size, ImageFont.truetype(FONT, size * S))
+        return self.fonts.get(size) or self.fonts.setdefault(size, ImageFont.truetype(FONT, px(size)))
 
     def draw_credit(self, out):
         h, w = out.shape[:2]
-        pad = 10 * S
+        pad = px(10)
         lines = [CREDIT]
-        if self.credit.getlength(CREDIT) + 16 * S > w - 2 * pad:
+        if self.credit.getlength(CREDIT) + px(16) > w - 2 * pad:
             lines = ['Imagery: EOxCloudless 2016 by EOX IT Services GmbH,',
                      'contains modified Copernicus Sentinel data 2016, CC BY 4.0']
-        width = int(max(self.credit.getlength(x) for x in lines)) + 16 * S
-        height = 20 * S * len(lines) + 4 * S
-        y0, x0 = h - 12 * S - height, w - pad - width
+        width = int(max(self.credit.getlength(x) for x in lines)) + px(16)
+        height = px(20) * len(lines) + px(4)
+        y0, x0 = h - px(12) - height, w - pad - width
         box = Image.fromarray(out[y0:y0 + height, x0:x0 + width])
         draw = ImageDraw.Draw(box)
         for n, text in enumerate(lines):
-            draw.text((8 * S, 3 * S + 20 * S * n), text, font=self.credit, fill=(255, 255, 255), stroke_width=2 * S,
+            draw.text((px(8), px(3) + px(20) * n), text, font=self.credit, fill=(255, 255, 255), stroke_width=px(2),
                       stroke_fill=(13, 34, 52))
         out[y0:y0 + height, x0:x0 + width] = np.asarray(box)
 
@@ -724,9 +729,10 @@ SIZES = ['3840x2160', '1080x1920']
 PRESETS = {
     # Final videos (only when asked for: about an hour per project).
     'full': (2, ['3840x2160', '1080x1920']),
-    # Quick iteration: one orientation at 480p, a quarter of the pixels per frame.
-    'preview-landscape': (1, ['854x480']),
-    'preview-portrait': (1, ['480x854']),
+    # Quick iteration: one orientation at 480p.
+    # Drawn at 960x540 (scale 0.5, whole-pixel grid) and shrunk 11 % to 480p.
+    'preview-landscape': (.5, ['854x480']),
+    'preview-portrait': (.5, ['480x854']),
 }
 STATE = {}
 
