@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+Tools/compile-check/*.sh text eol=lf
+Tools/compile-check/patches/*.patch text eol=lf
+Tools/docker/*.sh text eol=lf

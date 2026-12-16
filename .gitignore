@@ -37,6 +37,7 @@
 ExportedObj/
 .consulo/
 *.csproj
+!Tools/compile-check/*/*.csproj
 *.unityproj
 *.sln
 *.suo

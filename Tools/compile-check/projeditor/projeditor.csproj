@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Common.props" />
+  <PropertyGroup>
+    <AssemblyName>Assembly-CSharp-Editor</AssemblyName>
+    <DefineConstants>UNITY_2021_3_OR_NEWER;UNITY_2020_1_OR_NEWER;UNITY_2019_1_OR_NEWER;UNITY_2018_1_OR_NEWER;UNITY_STANDALONE</DefineConstants>
+    <DefineConstants Condition="'$(TaEditor)' == 'true'">$(DefineConstants);UNITY_EDITOR</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(TA_REPO)/Assets/**/Editor/**/*.cs" Exclude="$(TA_REPO)/Assets/Plugins/**/*.cs" />
+    <Reference Include="../out/UnityEngine.UI.dll" Private="false" />
+    <Reference Include="../out/Unity.TextMeshPro.dll" Private="false" />
+    <Reference Include="../out/Assembly-CSharp-firstpass.dll" Private="false" />
+    <Reference Include="../out/PathCreator.dll" Private="false" />
+    <Reference Include="../out/Assembly-CSharp.dll" Private="false" />
+    <Reference Include="$(TA_REPO)/Assets/Plugins/3rd Party/Newtonsoft/Runtime/Newtonsoft.Json.dll" Private="false" />
+    <Reference Include="../out/Assembly-CSharp-Editor-firstpass.dll" Private="false" />
+    <Reference Include="../out/PathCreatorEditor.dll" Private="false" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,50 @@
+name: travelanim
+
+services:
+  compile:
+    build:
+      context: Tools/compile-check
+      target: compile
+    volumes:
+      - ./Assets:/src/Assets:ro
+      - nuget:/root/.nuget/packages
+
+  encoder:
+    build:
+      context: Tools/compile-check
+      target: encoder
+    volumes:
+      - ./Assets/TravelAnim:/src/Assets/TravelAnim:ro
+      - ./Recordings/EncoderCheck:/src/Temp
+
+  unity:
+    image: ${TRAVELANIM_UNITY_IMAGE:-unityci/editor:ubuntu-2021.3.2f1-base-3}
+    platform: linux/amd64
+    entrypoint: ["/bin/bash", "/tools/build-player.sh"]
+    secrets:
+      - unity_license
+    volumes:
+      - ./Assets:/source/Assets:ro
+      - ./Packages:/source/Packages:ro
+      - ./ProjectSettings:/source/ProjectSettings:ro
+      - ./Tools/docker:/tools:ro
+      - ./Build/Linux:/output
+      - unity-library:/project/Library
+
+  render:
+    build:
+      context: Tools/docker
+    platform: linux/amd64
+    volumes:
+      - ./Build/Linux:/player:ro
+      - ./Assets/StreamingAssets/TravelAnim/Samples:/samples:ro
+      - ./Recordings:/output
+    command: ["/samples/Asia.travel.json"]
+
+volumes:
+  nuget:
+  unity-library:
+
+secrets:
+  unity_license:
+    environment: UNITY_LICENSE

@@ -1,5 +1,5 @@
 import sys, re, os, glob
-root = '/home/user/travelanim/Assets'
+root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'Assets'))
 guid2path = {}
 for meta in glob.glob(root + '/**/*.meta', recursive=True):
     try:

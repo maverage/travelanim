@@ -35,6 +35,7 @@ namespace TravelAnim
 		public string code = "";
 
 		public bool showLabel = true;
+		public bool fireworks;
 		/// <summary>Optional label text overrides (empty = use name / country).</summary>
 		public string labelTitle = "";
 		public string labelSubtitle = "";
@@ -148,8 +149,8 @@ namespace TravelAnim
 		public string outputFolder = "";
 		/// <summary>File name without extension (empty = generated from the title and settings).</summary>
 		public string fileName = "";
-		/// <summary>Path to ffmpeg (empty = auto detect: StreamingAssets/TravelAnim/ffmpeg, PATH, common install locations).</summary>
-		public string ffmpegPath = "";
+		/// <summary>Legacy setting, ignored. Executables are selected by the host, never by an imported project.</summary>
+		[JsonIgnore] public string ffmpegPath = "";
 		/// <summary>Optional audio file to mux into the video (trimmed to video length).</summary>
 		public string audioFile = "";
 

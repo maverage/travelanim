@@ -1,11 +1,75 @@
-# Geographical Adventures
-A little work-in-progress geography game about delivering packages to different countries around the world. </br>
-Made in the Unity game engine.
+# TravelAnim
 
-You can try playing the game in its current state [here.](https://sebastian.itch.io/geographical-adventures)
-![Image](https://raw.githubusercontent.com/SebLague/Images/master/Geographical%20Adventures.jpg)
-![Image](https://raw.githubusercontent.com/SebLague/Images/master/Geographical%20Adventures%202.jpg)
-# Development Videos
-[Episode 01: I Tried Creating a Game Using Real-World Geographic Data](https://youtu.be/sLqXFF8mlEU) </br>
-[Episode 02: Trying to Improve My Geography Game with More Real-World Data](https://youtu.be/UXD97l7ZT0w) </br>
-[Episode 03: Polishing and Releasing My Little Geography Game](https://www.youtube.com/watch?v=pNp4ug5F6To)
+Create travel videos on a stylized 3D globe using Unity 2021.3.2f1. This fork of [Sebastian Lague's Geographical Adventures](https://github.com/SebLague/Geographical-Adventures) replaces the game with a route editor and video exporter. The Studio implementation awaits a first Unity test.
+
+## Run Studio
+
+1. Open this directory as a Unity project and load `Assets/Scenes/Game.unity`. Press **Play**.
+2. The bundled [Asia sample](Assets/StreamingAssets/TravelAnim/Samples/Asia.travel.json) travels from Hanoi to Koh Chang by train, plane, bus and ship. The train and bus tracks use illustrative coastal waypoints.
+3. Use **Pause** and drag the timeline to inspect a shot. Choose **Files & export → New** for a blank journey. Save before replacing a project or leaving Play mode.
+4. In **Journey**, enter a city, airport code, landmark or decimal coordinate pair. Choose a mode and click a result to append a stop. Each leg has its own mode, vehicle and duration. Zero seconds selects automatic timing.
+5. For road legs, **Fetch road via OSRM** sends the endpoints to a public routing service. Save to cache the returned path. Alternatively paste a local GPX, KML, GeoJSON or CSV path and import it. Sea routing runs locally.
+6. In **Style**, adjust the camera, timing, colours and labels. Use **Files & export** to save or open a JSON project by path. Save writes to the displayed path.
+
+### Two journeys from Ostfildern
+
+In **Files & export**, save your changes before opening either itinerary. Both start with the yellow Stadtbahn, travel through Vietnam and Thailand, and return from Bangkok Downtown to Bangkok Airport.
+
+- **Asia to Oebisfelde** opens [Oebisfelde.travel.json](Assets/StreamingAssets/TravelAnim/Samples/Oebisfelde.travel.json). Continue via Dubai, Frankfurt and Wolfsburg.
+- **Via Australia** opens [Australia.travel.json](Assets/StreamingAssets/TravelAnim/Samples/Australia.travel.json). Continue via Guangzhou and Hong Kong to Sydney, Brisbane and Western Australia, then return via Dubai, Frankfurt and Stuttgart. Seek to 02:50 for New Year's fireworks. Toggle **Fireworks on arrival** under any stop in Journey.
+
+Surface routes are illustrative. Import tracks for precise geometry. Bangkok uses a single metro leg each way. Where the itinerary names a city rather than an airport, the flight generally uses the city marker. The ICE and local trains use representative models.
+
+## Export
+
+Install FFmpeg separately for video. Put it on PATH before launching Unity, place the executable in `Assets/StreamingAssets/TravelAnim/`, or set `TRAVELANIM_FFMPEG` to its absolute path. Project JSON cannot specify the executable.
+
+Select landscape or portrait, 1080p or 4K, 12–120 fps, and H.264 MP4, H.265 MP4, ProRes MOV or PNG sequence. Audio is optional for video. Missing FFmpeg produces PNG frames without audio. Existing export names get a numerical suffix. Cancelled exports can leave partial files.
+
+Use **Export journey**. A blank output folder selects `Application.persistentDataPath/Exports`. On Windows the default is `%USERPROFILE%\AppData\LocalLow\TravelAnim\TravelAnim\Exports`. Studio displays the path.
+
+### Standalone command line
+
+Build a desktop player with Game.unity first in Build Settings. Run the player with graphics available. Do not pass `-nographics`. From the repository root in PowerShell, for example,
+
+```powershell
+.\Build\TravelAnim.exe -batchmode --render "$PWD\Assets\StreamingAssets\TravelAnim\Samples\Asia.travel.json" --output "$PWD\Recordings"
+```
+
+The player exits after export. Check the player log for warnings, destination and fallback format.
+
+## Docker Compose
+
+Use Linux containers from the repository root. The first two commands run independently of Unity activation.
+
+```powershell
+docker compose run --rm --build compile
+docker compose run --rm --build encoder
+```
+
+- **compile** runs the repository's setup and runtime/editor C# compilation checks using .NET 8. The image build downloads Unity reference assemblies, uGUI and TextMeshPro. This does not start Unity.
+- **encoder** runs the synthetic FFmpeg test. Find the test clips under `Recordings/EncoderCheck/pipe test <id>/`.
+
+For the actual globe, **unity** builds a Linux player and **render** runs it under Xvfb with Mesa software rendering and FFmpeg. Use a valid license for the Linux editor container. Provide its ULF contents in the local `UNITY_LICENSE` environment variable for the build only. Compose passes it as a secret. Do not commit the license.
+
+```powershell
+docker compose run --rm unity
+docker compose run --rm --build render
+```
+
+Run the second command only after a successful build. The default sample writes a video under `Recordings/`. To use another project, put it in `Assets/StreamingAssets/TravelAnim/Samples/` and run `docker compose run --rm render /samples/YourTrip.travel.json`. Any referenced files must be accessible inside the container.
+
+The GameCI image defaults to `unityci/editor:ubuntu-2021.3.2f1-base-3`. If unavailable, set `TRAVELANIM_UNITY_IMAGE` to an image with the same editor version and Linux Mono build support. The build checks the editor version against ProjectVersion.txt. The source mounts are read-only. Unity imports a working copy, caches Library in a named volume and writes the player to `Build/Linux/`. Docker Hub lists the default tag. Container execution and graphics support still need verification.
+
+## Smoke tests
+
+- In Unity, play the sample through the outro. Check the vehicle and line meet, flags stay upright, and no game HUD appears. Seek backwards, switch to portrait and try each camera. Save and reopen the project. Compare a PNG frame with the same preview time and check the exported MP4 for orientation and audio sync.
+- From the repository root, `pwsh -File Tools/compile-check/encoder-test.ps1` uses FFmpeg and ffprobe to check the encoder on synthetic frames. The clips go into a new directory under Temp. This also checks TravelAnim C# syntax.
+- With Bash, .NET SDK 8+, Git, curl and unzip, run `Tools/compile-check/setup.sh` once and `Tools/compile-check/run.sh editor` for C# compilation only. See [design and status](Docs/TravelAnim-Design.md).
+
+## Credits
+
+- Original globe, shaders, game data and flags from Sebastian Lague's Geographical Adventures. See [LICENSE](LICENSE).
+- Cities and countries from [GeoNames](https://www.geonames.org/) via geonamescache, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), filtered and reformatted with some country names adjusted. Airports and additional countries from [OurAirports](https://ourairports.com/data/), public domain.
+- CC0 models from Kenney (Car Kit, Train Kit, Watercraft Kit), Quaternius (LowPoly Public Transport), NuclearOsmosis (Jetliner) and drummyfish (32 low poly models). See the vehicle catalogue for individual credits.
+- Optional road routing uses [OSRM](https://project-osrm.org/) and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Include appropriate attribution when publishing routes based on that data.

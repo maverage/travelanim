@@ -55,15 +55,18 @@ Derived requirements, which we decided on ourselves:
 | **IMGUI for the Studio UI** instead of uGUI prefabs or UI Toolkit. | All UI is code, with no scene or prefab wiring that can't be verified without the editor, and it is easy to extend. The look is functional, which is fine for a tool. The *video* overlays (labels) use uGUI built at runtime, because they must look polished and scale with output resolution. |
 | **Render to an offscreen RenderTexture at the export resolution.** | Output size (4K, portrait) is independent of the window size. The UI shows a scaled preview. |
 | **Two-camera composite.** The main (game) camera renders the globe with post-processing into the output RT. A second overlay camera (layer 31) renders route lines, vehicles and labels into an MSAA RT, which is composited (premultiplied alpha) on top. | The game's post-processing (atmosphere, bloom, FXAA) must not smear or fog the overlay lines and labels. They should stay crisp like in the reference. MSAA gives smooth line edges. Depth: overlay objects test against globe occlusion analytically (ray–sphere), not against the game depth buffer. |
-| **Route line = CPU-built camera-facing ribbon mesh** with constant *pixel* width, rebuilt every frame. | Constant screen width at every zoom level (the reference look). Lets us do per-vertex alpha for back-of-globe occlusion, feathered edges, dashes, an outline and an "upcoming route" style. Rebuilding is cheap: a few thousand points. |
+| **Route line = CPU-built camera-facing ribbon mesh** with constant *pixel* width, rebuilt every frame. | Constant screen width at every zoom level (the reference look). Lets us do segment rejection for globe occlusion, MSAA edges, dashes, an outline and an "upcoming route" style. Rebuilding is cheap: a few thousand points. |
 | **Flights are arcs, `altitude = H·sin(πp)`**, H ∝ great-circle length (clamped). | The reference look; long flights loop visibly high. |
 | **Ships use a local A\* sea router** on a 0.25° land mask from the game's own data, with hand-carved channels (Suez, Panama, Bosporus, …). | Offline, deterministic, and it matches the rendered coastline exactly. |
 | **Cars, buses, bikes and walks use OSRM** (public demo servers) on demand, cached in the project JSON (`leg.path`). Otherwise they fall back to a great circle with a warning. | Real roads look much better; caching keeps renders offline and reproducible. Trains use straight/great-circle paths, or an imported GPX/KML/GeoJSON track. |
-| **Sun is placed relative to the camera** (azimuth/elevation in `StyleSettings`) instead of by the day/year simulation. | The visible side of the globe is always nicely lit, wherever the route goes. (`SolarSystemManager.animate = false`; TravelAnim overrides the sun transform in `LateUpdate`.) |
-| **Cinematic camera = a pure function of time**: per-segment shot parameters (focus, altitude, heading, tilt), smoothly blended around segment boundaries. | Determinism (R11) and smoothness; no physics or damping state that depends on frame rate. |
+| **Sun is placed relative to the camera** (azimuth/elevation in `StyleSettings`) instead of by the day/year simulation. | The visible side of the globe is always nicely lit, wherever the route goes. (`SolarSystemManager.animate = false`; TravelAnim overrides the sun transform in early `Update`.) |
+| **Cinematic camera = a pure function of time**: per-segment shot parameters (focus, altitude, heading, tilt), with shared endpoints at segment boundaries. | Determinism (R11) and smoothness; no physics or damping state that depends on frame rate. |
 | **Vehicle scale is screen-constant in cinematic mode and world-constant in third-person.** | In wide shots a true-to-scale car would be invisible. The reference also uses oversized icons. |
-| **Export: `Time.captureDeltaTime`, render frame → `AsyncGPUReadback` → raw RGBA piped to ffmpeg stdin** (`-vf vflip`). | Fast; no PNG encode per frame unless a PNG sequence is requested. If ffmpeg is missing, the tool falls back to a PNG sequence. |
-| **ffmpeg is not bundled.** Auto-detect: settings path, `StreamingAssets/TravelAnim/ffmpeg[.exe]`, PATH, `/usr/local/bin`, `/opt/homebrew/bin`. | Licensing and size; easy to install. |
+| **Export uses frame index / fps**, one asynchronous RGBA readback at a time, then FFmpeg stdin with `vflip`. PNG and GPUs without async readback use synchronous ReadPixels. | Backpressure bounds memory and keeps frames ordered. The global simulation clock is untouched. Audio is padded and trimmed to the encoded duration. |
+| **FFmpeg is host-configured** via `TRAVELANIM_FFMPEG`, StreamingAssets/TravelAnim, PATH, /usr/local/bin or /opt/homebrew/bin. | A JSON project must not select an executable. Missing FFmpeg falls back to a numbered PNG folder. An invalid explicit environment override is an error. |
+| **Explicit render order** in the Game scene. A runtime initializer creates the app after scene load. CameraDirector sets the camera and sun in early Update, before city lights. LateUpdate renders both cameras and composites the result. | Keeps the globe effects on the main camera, prevents duplicate automatic renders and isolates the Studio UI from the output. |
+| **Camera endpoints match across segments.** The intro and outro interpolate between a stop and the route cap. Travel tracks the vehicle with a sinusoidal pullback. Stops rotate between incoming and outgoing bearings. | Continuous position without a history buffer. The overview computes distance from projected depths and offsets of the sampled points, including altitude, against the narrower FOV. |
+| **Prefer Docker Compose for development tools.** Separate compile, encoder, Unity build and render services. | Keeps the SDK and FFmpeg off the host. Unity builds a Linux Mono player from a writable copy of read-only inputs. Only the editor gets a license secret. The player runs with graphics via Xvfb and Mesa. |
 
 ---
 
@@ -113,13 +116,11 @@ Scripts/Animation/
                        Evaluate(t) → FrameState (leg reveal, vehicle leg/progress/scale). Pure function of t.
 ```
 
-Planned, not yet written (see Status):
 ```
-Scripts/Rendering/  OutputTarget (RTs, overlay camera, composite), RouteLineRenderer, LabelOverlay, VehicleRig,
-                    CameraDirector (Cinematic / ThirdPerson / TopDown), SunRig
-Scripts/Export/     VideoExporter, FfmpegPipe
-Scripts/App/        TravelAnimApp (main MonoBehaviour / bootstrap), StudioUI (IMGUI), CommandLine
-Editor/             menu items (open studio, render sample)
+Scripts/Rendering/  OutputTarget (RTs, overlay camera, composite, occlusion), RouteLineRenderer, LabelOverlay,
+                    VehicleRig, CameraDirector (cinematic, third-person, top-down and sun)
+Scripts/Export/     VideoExporter (frame capture and PNG), FfmpegPipe (encoder process and audio)
+Scripts/App/        TravelAnimApp (bootstrap, CLI, preview, export), StudioUI (IMGUI partial class)
 ```
 
 ### Timeline model (RoutePlan)
@@ -128,17 +129,16 @@ Editor/             menu items (open studio, render sample)
 - Travel easing is a trapezoidal velocity profile (18 % accelerate, 18 % decelerate).
 - The vehicle pops in (0.35 s) during the stay before a leg, and pops out after arriving (or stays on screen at the last stop until the outro).
 - Labels appear 0.3 s before arrival (0.8 s before the first stay) and disappear shortly after departure, unless `keepVisitedLabels` is set.
+  Place newer stops first, reserving the full card size during the entrance animation. Try above and then below
+  the pin, shifting horizontally within the frame. Hide cards that still overlap or cannot point at their pin.
+  Recompute placement on every frame so seeking gives the same layout as playback.
+  Route ribbons and their outlines share screen-space miter joins, capped at twice the half-width to limit spikes.
 
-### Planned camera behaviour (CameraDirector, cinematic)
-- Intro: wide shot of the first stop (or the whole route), slowly pushing in.
-- Stay: medium-close shot of the stop, slow orbit if `orbitAtStops`.
-- Travel: framing depends on the leg's angular length. Short ground legs get a low tilted chase-ish shot (tilt up to about 55°). Long flights
-  pull out to frame the whole arc (focus = slerp along the leg, altitude from the arc's bounding cap, flatter tilt).
-  Heading blends from north-up toward the travel direction by `followHeading`.
-- Outro: frame all route points (`GeoUtil.BoundingCap`), with distance from the cap radius and FOV. Portrait uses horizontal FOV.
-- Shots are cross-faded with smoothstep over about 0.8 s around segment boundaries.
-- ThirdPerson: behind and above the vehicle (`chaseDistance`), looking along the path tangent.
-- TopDown: straight down, north up.
+### Camera behaviour
+- Intro pushes in from the route overview. The outro reverses that movement from the last stop.
+- Cinematic framing tracks the eased position. Short surface legs tilt toward the horizon and long flights pull back.
+- ThirdPerson looks along the local route tangent from behind and above. TopDown is north up.
+- A single globe view cannot expose the back hemisphere. The occlusion test deliberately hides far-side geometry.
 
 ---
 
@@ -184,20 +184,20 @@ Deleted: `Scripts/Input`, `Scripts/Menu` (except `LoadScreen.cs`, moved to `Scri
 Edited: `LoadingManager` (no player or globe map), `RenderSettingsController` (local quality enums instead of the game's `Settings`),
 `SolarSystemManager` (no game-state check), `WorldLookup` (exposes `HeightLookupTexture`).
 
-Still to do in the scene (`Assets/Scenes/Game.unity`): remove the GameObjects `UI`, `Editor Only/Build Test`, `Music`, `Input Handler`,
-`Localization`, `Game/Player` and `Game/Quest System`, the `GameCamera` component on `Camera Controller`, and the `GameController` component on `Game`.
-Then add the TravelAnim app object. Fallback if editing the scene YAML is too risky: a `[RuntimeInitializeOnLoadMethod]` bootstrap that
-creates the app object and disables leftovers. Keep `Editor Only/Test Earth` (PlaceholderWorld). Game-only assets that could be deleted later:
+Removed the UI, Build Test, Music, Input Handler, Localization, Player and Quest System hierarchies from
+`Assets/Scenes/Game.unity`, plus GameCamera and GameController components. Kept the loading screen, camera,
+world, solar system and editor placeholder. The root is now TravelAnim. The scene filename stays Game.unity for the existing build settings.
+Game-only assets that could be deleted later:
 `Data/Quest`, `Data/Localization`, `Graphics/Package`, the boat test, the Globe Map scene/graphics, `Audio`.
 
 ---
 
 ## 8. Verification and tooling
 
-**The Unity editor is not available in the cloud environment where this was developed.** Verification so far:
+For Unity verification, open Game.unity in 2021.3.2f1 and follow the README smoke test. Other checks:
 - **Compile check**: `Tools/compile-check/setup.sh` (once), then `Tools/compile-check/run.sh [editor]`. It builds all scripts
-  against Unity 2021.3 reference assemblies with the same assembly split as Unity (firstpass / PathCreator asmdef /
-  Assembly-CSharp / Editor). uGUI and TextMeshPro are compiled from source with two small patches (`patches/`).
+  against UnityEngine.Modules 2021.3.33 and the UnityEditor reference from Unity3D.SDK 2021.1.14.1.
+  The editor pass rebuilds the project with UNITY_EDITOR and checks the PathCreator, plugin and project editor assemblies separately. uGUI and TextMeshPro are compiled from source with two small patches (`patches/`).
   This catches C# errors only. **Shaders, scene wiring and runtime behaviour are not verified**; they must be tested in Unity.
 - Vehicle models were checked visually with `Tools/objpreview.py` / `preview_color.py` (orientation and colours).
 - `Tools/scene_tree.py Assets/Scenes/Game.unity [depth]` prints the scene hierarchy with resolved script names. Use it for scene YAML surgery.
@@ -211,15 +211,31 @@ Gotchas:
 
 ---
 
+### Itinerary variants and arrival effects
+
+- Keep the two Ostfildern journeys as independent, editable version 1 projects under `Samples/`. Their first 35 legs match through the second airport metro ride. Changes to one file do not propagate to the other.
+- Use illustrative custom tracks for surface legs. The Bangkok airport link runs directly to the Bangkok Downtown area and back. The Koh Chang stop uses [Mercure's published coordinates](https://all.accor.com/hotel/8463/index.en.shtml). The Mekong Delta marker is Mỹ Tho. A taxi connects Huế Airport to the downtown railway station. The train starts there and runs southeast over the Hải Vân Pass to Da Nang. Western Australia uses an inland drive out and a southern coast drive back.
+- Append Motorbike to the mode enum to preserve previous numeric values. Use the car routing profile for optional OSRM requests. The motorbike and rider are original geometry. The yellow Stadtbahn adapts the bundled Kenney tram. ICE, S-Bahn and metro are named train presets.
+- The optional stop boolean `fireworks` defaults to false. LabelOverlay derives the bursts from local Stay time, independent of label visibility. Sydney has a five-second stay and a 2027 subtitle. No wall clock or mutable random particle state is involved.
+
 ## 9. Status (keep this updated)
 
-- [x] Game systems removed from code; project compiles (runtime + editor assemblies)
-- [x] Databases: countries, cities, airports, landmarks, flags
-- [x] Vehicle assets normalized and catalogued
-- [x] Core: project model, geo utilities, sea router, road router, track import, RoutePlan timeline
-- [ ] Rendering: OutputTarget + composite, RouteLineRenderer, LabelOverlay, VehicleRig, CameraDirector, SunRig
-- [ ] Export: VideoExporter + FfmpegPipe; CLI
-- [ ] Studio UI (IMGUI): route editing with search, style, export, preview, save/load
-- [ ] Scene surgery + bootstrap; sample projects in `StreamingAssets/TravelAnim/Samples`
-- [ ] README rewrite with usage and credits
-- [ ] **In-editor test pass** (needs Unity 2021.3): first render, visual tuning of camera, line width and label sizes
+- [x] Added compose.yaml, Linux build entry point in Assets/TravelAnim/Editor/PlayerBuild.cs and build/render scripts in Tools/docker. See README for commands and paths.
+- [ ] Verify container execution, activation, imported shaders and rendered output. Docker Hub lists the configured ubuntu-2021.3.2f1-base-3 tag. Docker Compose accepted the configuration. This Windows session could not access Docker Desktop engine pipes or the Buildx lock.
+
+- [x] Gameplay removed from scripts and Game.unity. Studio starts via runtime bootstrap.
+- [x] Databases, flags, vehicle catalogue, project JSON, routing, imported tracks and timeline.
+- [x] First rendering implementation including camera, lighting, ribbon, vehicles, flags and label cards.
+- [x] Studio preview, seeking, place search, route editing, optional OSRM, track import, style controls, save/open.
+- [x] Export implementation, CLI, sample `Samples/Asia.travel.json`, README and credits.
+- [x] Checked all 95 scene documents for local references, component ownership and parent links. Checked sample flags and vehicle modes.
+- [x] PowerShell 7 `Tools/compile-check/encoder-test.ps1` parsed TravelAnim C# syntax and compiled the encoder and enums separately. FFmpeg smoke test passed for H.264, H.265 and ProRes with 12 ordered frames, vertical flip and one second of audio and video.
+- [x] Clean runtime and editor C# compilation passed on Windows with .NET SDK 8.0.428, zero reported warnings or errors. PowerShell ran the same project sequence as run.sh editor because Bash was blocked. The editor check now references the UnityEngine facade and keeps plugin editor assemblies separate from the project's global Path type. This checks C# only.
+- [ ] Unity 2021.3 editor and standalone tests including shader import, first globe render, camera and label tuning, portrait/4K, PNG, export cancellation and CLI. Confirm preview/export parity, including time-dependent effects from the original globe.
+- [x] Added label collision handling and bounded route joins. Updated the Asia sample with illustrative coastal bus waypoints between Bangkok and Trat.
+- [x] Prepared a local software preview of the Asia sample in `Recordings/Asia-preview.mp4` (ignored by Git). It uses the project terrain textures, flags and vehicle models with independent camera, timing, ferry path and overlay logic. It does not exercise Unity or the Studio export pipeline.
+- [ ] Check dense stop clusters and tight turns in Unity. Long routes can hide stops beyond the horizon. Remaining project settings are editable directly in JSON.
+- [x] Added Studio shortcuts for Oebisfelde (39 legs) and Australia (49 legs). Checked common stops, vehicle modes, model files, track endpoints and Sydney timing. Both Windows C# compilation checks passed again. Unity playback remains untested.
+- [x] Preserved Bangkok's coordinates (13.73056, 100.54167) and updated the label to Bangkok Downtown. Verified both taxi and train endpoints, the common 35 legs and the Sydney arrival at 169.5 seconds.
+- [x] CameraDirector eases the extra pullback and tilt from zero up to the usual amount over the first 100 km of leg length. This reduces short-trip zoom changes and preserves stop framing. Chase mode is unchanged.
+- [x] Local software renders in `Recordings/` use the journey name and either `-1920x1080.mp4` or `-1080x1920.mp4` at 24 fps. The renderer omits the convex hull outline around vehicles and uses a wider minimum viewing distance with less zoom on short legs. Both orientations use native resolution and independently positioned titles. These replace the earlier 720p previews for review. Studio export defaults remain 1080p at 30 fps. Unity playback and visual parity are unverified.

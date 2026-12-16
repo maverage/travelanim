@@ -10,7 +10,8 @@ namespace TravelAnim
 		Train,
 		Ship,
 		Bicycle,
-		Walk
+		Walk,
+		Motorbike
 	}
 
 	public enum CameraMode
@@ -79,7 +80,7 @@ namespace TravelAnim
 	{
 		public static bool IsAir(TransportMode m) => m == TransportMode.Plane || m == TransportMode.Helicopter;
 		public static bool IsWater(TransportMode m) => m == TransportMode.Ship;
-		public static bool UsesRoads(TransportMode m) => m == TransportMode.Car || m == TransportMode.Bus || m == TransportMode.Bicycle || m == TransportMode.Walk;
+		public static bool UsesRoads(TransportMode m) => m == TransportMode.Car || m == TransportMode.Bus || m == TransportMode.Bicycle || m == TransportMode.Walk || m == TransportMode.Motorbike;
 
 		/// <summary>OSRM profile used for road routing.</summary>
 		public static string RoutingProfile(TransportMode m)

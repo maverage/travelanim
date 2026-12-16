@@ -18,4 +18,8 @@
   <ItemGroup>
     <Reference Include="$(TA_REFS)/mods/lib/net45/UnityEngine.*.dll" Private="false" />
   </ItemGroup>
+  <ItemGroup Condition="'$(TaEditor)' == 'true'">
+    <Reference Include="$(TA_REFS)/mods/lib/net45/UnityEngine.dll" Private="false" />
+    <Reference Include="$(TA_REFS)/sdk/lib/UnityEditor.dll" Private="false" />
+  </ItemGroup>
 </Project>

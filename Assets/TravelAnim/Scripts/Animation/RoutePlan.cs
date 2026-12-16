@@ -145,7 +145,9 @@ namespace TravelAnim
 
 				var pts = BuildPath(leg, project.stops[i], project.stops[i + 1], world, seaRouter, out lp.warning);
 				pts = GeoUtil.RemoveDuplicates(pts);
-				pts = GeoUtil.Densify(pts, lp.air ? AirLineStepDeg : GroundLineStepDeg);
+				// Even a short hop needs intermediate vertices to draw the arc.
+				float step = lp.air ? Mathf.Clamp(PathAngle(pts) * Mathf.Rad2Deg / 48, .001f, AirLineStepDeg) : GroundLineStepDeg;
+				pts = GeoUtil.Densify(pts, step);
 				lp.dirs = pts.ToArray();
 				lp.cumAngle = GeoUtil.CumulativeAngles(pts);
 				lp.totalAngle = lp.cumAngle[lp.cumAngle.Length - 1];
@@ -157,7 +159,7 @@ namespace TravelAnim
 					if (leg.mode == TransportMode.Ship) r = worldRadius + (world != null && world.IsLand(pts[k]) ? (r - worldRadius) : 0);
 					lp.baseRadius[k] = r;
 				}
-				if (lp.air)
+				if (lp.air && lp.totalAngle > 0)
 				{
 					// Flights to/from airports: arc between the two surface points
 					float factor = leg.mode == TransportMode.Plane ? 0.2f : 0.08f;
@@ -171,6 +173,13 @@ namespace TravelAnim
 			}
 
 			BuildTimeline();
+		}
+
+		static float PathAngle(List<Vector3> points)
+		{
+			float angle = 0;
+			for (int i = 1; i < points.Count; i++) angle += GeoUtil.Angle(points[i - 1], points[i]);
+			return angle;
 		}
 
 		public static float AutoDuration(float km, TransportMode mode, float speed)
@@ -219,6 +228,7 @@ namespace TravelAnim
 						if (sea != null && sea.Count >= 2) return sea;
 						warning = "no sea route found (straight line used)";
 					}
+					else warning = "land mask unavailable (straight line used)";
 					return GeoUtil.GreatCircle(a, b, 0.5f);
 				default:
 					return GeoUtil.GreatCircle(a, b, 0.5f);
@@ -304,6 +314,7 @@ namespace TravelAnim
 		public void Evaluate(float time, FrameState state)
 		{
 			state.time = time;
+			state.vehicleProgress = state.segmentT = 0;
 			if (state.legReveal == null || state.legReveal.Length != legs.Count) state.legReveal = new float[legs.Count];
 			var seg = SegmentAt(time);
 			state.segment = seg;

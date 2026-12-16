@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Common.props" />
+  <PropertyGroup>
+    <AssemblyName>PathCreator</AssemblyName>
+    <DefineConstants>UNITY_2021_3_OR_NEWER;UNITY_2020_1_OR_NEWER;UNITY_2019_1_OR_NEWER;UNITY_2018_1_OR_NEWER;UNITY_STANDALONE</DefineConstants>
+    <DefineConstants Condition="'$(TaEditor)' == 'true'">$(DefineConstants);UNITY_EDITOR</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(TA_REPO)/Assets/Plugins/Seb Extra/Path Creator/Runtime/**/*.cs" Exclude="" />
+  </ItemGroup>
+</Project>
