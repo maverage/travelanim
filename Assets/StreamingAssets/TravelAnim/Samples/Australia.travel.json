@@ -1666,7 +1666,8 @@
     "overviewCenter": {
       "lat": 1.63,
       "lon": 120.05
-    }
+    },
+    "showDistance": true
   },
   "export": {
     "fileName": "Australia",

@@ -204,6 +204,22 @@ def load_obj(folder, mid):
     return np.array(v), np.array(faces), np.array(colours)
 
 
+def load_airports():
+    """IATA code -> (name, lat, lon, size) from the bundled OurAirports table."""
+    table = {}
+    for line in open(ROOT / 'Data/airports.tsv', encoding='utf8'):
+        if line.startswith('#'):
+            continue
+        f = line.rstrip('\n').split('\t')
+        if len(f) >= 8 and f[0]:
+            table[f[0]] = (f[2], float(f[5]), float(f[6]), f[7])
+    return table
+
+
+def short_airport(name):
+    return name.replace(' International Airport', ' Airport')
+
+
 def hex_rgb(value):
     value = value.lstrip('#')
     return tuple(int(value[k:k + 2], 16) for k in (0, 2, 4))
@@ -256,6 +272,27 @@ class Project:
         for j, x in enumerate(self.dur):
             self.arr.append(self.arr[-1] + self.stay[j] + x)
         style = project.get('style', {})
+        self.modes = [leg['mode'] for leg in project['legs']]
+        self.show_km = bool(style.get('showDistance'))
+        # Leg lengths in km (great circle for flights, the drawn path otherwise).
+        km = [length / R * 6371.0 for _, length in self.legs]
+        self.km_before = np.r_[0, np.cumsum(km)]
+        self.km = km
+        airports = load_airports()
+        self.airport = []
+        for st in stops:
+            hit = airports.get(st.get('code') or '')
+            if hit is None:  # a city stop used for a flight: nearest large or medium airport
+                best = None
+                for name, la, lo, size in airports.values():
+                    if size not in 'LM':
+                        continue
+                    d = math.acos(min(1.0, float(xyz(st) @ xyz({'lat': la, 'lon': lo})))) * 6371
+                    rank = (size != 'L', d)  # prefer the large airport (Guangzhou: Baiyun, not Foshan)
+                    if d < 60 and (best is None or rank < best[0]):
+                        best = (rank, name)
+                hit = (best[1],) if best else None
+            self.airport.append(short_airport(hit[0]) if hit else None)
         self.line = hex_rgb(style.get('lineColor') or '#D7262B')
         # Outro: zoom out to the overview, hold, return to the opening view.
         self.end = self.arr[-1] + self.stay[-1]
@@ -267,6 +304,13 @@ class Project:
         zoom = [min(33, max(1.65, length * 1.25)) for _, length in self.legs]
         n = len(self.legs)
         self.distances = [zoom[0]] + [max(.8, min(zoom[j - 1], zoom[j])) for j in range(1, n)] + [zoom[-1]]
+
+    def place(self, k, leg):
+        """Stop name in the context of a leg: airport names for flights, else the place name."""
+        if 0 <= leg < len(self.modes) and self.modes[leg] == 'Plane' and self.airport[k]:
+            return self.airport[k]
+        s = self.stops[k]
+        return s['name'] if s.get('code') else (s.get('labelTitle') or s['name'])
 
     def position(self, i, p):
         path = self.legs[i][0]
@@ -417,6 +461,7 @@ class Renderer:
         self.credit = ImageFont.truetype(FONT, 15 * S)
         self.flags = [f.resize((63 * S, 42 * S)) for f in P.flags]
         self.first = None
+        self.fonts = {36: self.heading}
 
     def imagery(self, v):
         z, weight, box = v.request
@@ -561,7 +606,7 @@ class Renderer:
             s = stops[j]
             x, y = project(P.points[j] * P.R)
             x, y = int(x), int(y)
-            name = (s.get('labelTitle') or s['name']).upper()
+            name = P.place(j, j - 1 if j > 0 else 0).upper()
             sub = (s.get('labelSubtitle') or s['country']).upper()
             ww = int(max(bold.getlength(name), small.getlength(sub))) + 126 * S
             left, top = x - ww // 2, y - 215 * S
@@ -591,9 +636,7 @@ class Renderer:
                                     [(255, 222, 102), (122, 253, 231), (255, 141, 147)][h % 3],
                                     max(1, int((6 - 5 * a) * S)), cv.LINE_AA)
 
-        def short(k):
-            return stops[k].get('code') or stops[k].get('labelTitle') or stops[k]['name']
-        title = short(i) + '  →  ' + short(i + 1)
+        title = P.place(i, i) + '  →  ' + P.place(i + 1, i)
         vehicle = P.vehicles[i]['name'].replace('Camper van', 'Van')
         if P.vehicles[i]['id'] == 'motorbike':
             vehicle = 'Hà Giang Loop  /  Motorbike'
@@ -602,7 +645,14 @@ class Renderer:
             title, vehicle = 'Sydney Harbour', 'New Year’s Eve'
         # The panel and progress bar leave as the outro starts.
         show = 1 - smooth((t - P.end) / .6)
-        width = int(104 * S + max(heading.getlength(title), small.getlength(vehicle.upper()) + 100 * S))
+        top_line = f'{i + 1:02d}   /   ' + vehicle.upper()
+        counter = ''
+        if P.show_km:
+            counter = '{:,.0f} km'.format(P.km_before[i] + P.km[i] * p).upper()
+        # Long airport names shrink the title to fit the portrait width.
+        heading = self.fit(title, 36, (1080 - 100 - 52) * S)
+        need_top = small.getlength(top_line) + (small.getlength(counter) + 60 * S if counter else 0)
+        width = int(52 * S + max(heading.getlength(title), need_top))
         outputs = []
         for n, out in enumerate([im[420 * S:1500 * S].copy(), im[:, 420 * S:1500 * S].copy()]):
             if show > 0:
@@ -611,7 +661,9 @@ class Renderer:
                 hud = Image.fromarray(out[y0:y1, x0:x0 + width])
                 draw = ImageDraw.Draw(hud)
                 draw.rounded_rectangle((0, 0, width - 1, 122 * S), 20 * S, ink)
-                draw.text((26 * S, 16 * S), f'{i + 1:02d}   /   ' + vehicle.upper(), font=small, fill=(122, 230, 205))
+                draw.text((26 * S, 16 * S), top_line, font=small, fill=(122, 230, 205))
+                if counter:
+                    draw.text((width - 26 * S, 16 * S), counter, font=small, fill=paper, anchor='ra')
                 draw.text((26 * S, 54 * S), title, font=heading, fill=paper)
                 out[y0:y1, x0:x0 + width] = np.asarray(hud)
                 out[-7 * S:, :int(out.shape[1] * p)] = (123, 238, 207)
@@ -623,6 +675,14 @@ class Renderer:
                 out = cv.resize(out, (out.shape[1] // S, out.shape[0] // S), interpolation=cv.INTER_AREA)
             outputs.append(out)
         return outputs
+
+    def fit(self, text, size, limit):
+        while size > 18:
+            font = self.fonts.get(size) or self.fonts.setdefault(size, ImageFont.truetype(FONT, size * S))
+            if font.getlength(text) <= limit:
+                return font
+            size -= 2
+        return self.fonts.get(size) or self.fonts.setdefault(size, ImageFont.truetype(FONT, size * S))
 
     def draw_credit(self, out):
         h, w = out.shape[:2]

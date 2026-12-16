@@ -132,6 +132,8 @@ namespace TravelAnim
 		public bool satelliteImagery = true;
 		/// <summary>Optional centre of the closing overview; null frames all stops.</summary>
 		public GeoPoint overviewCenter;
+		/// <summary>Show the estimated distance travelled so far in the top panel.</summary>
+		public bool showDistance;
 		/// <summary>Sun direction relative to the camera (degrees). The globe is always lit from the viewer's side.</summary>
 		public float sunAzimuth = -35f;
 		public float sunElevation = 40f;

@@ -1337,7 +1337,8 @@
     "overviewCenter": {
       "lat": 15.8,
       "lon": 104.07
-    }
+    },
+    "showDistance": true
   },
   "export": {
     "fileName": "Oebisfelde",
