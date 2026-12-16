@@ -1,0 +1,4 @@
+# TravelAnim material library for boat-speed
+newmtl colormap
+Kd 1 1 1
+map_Kd kenney-watercraft.png

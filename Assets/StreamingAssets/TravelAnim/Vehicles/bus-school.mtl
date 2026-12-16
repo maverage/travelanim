@@ -1,0 +1,13 @@
+# TravelAnim material library for bus-school
+newmtl Wheel
+Kd 0.120 0.120 0.130
+newmtl Yellow
+Kd 0.980 0.740 0.080
+newmtl Windows
+Kd 0.160 0.220 0.300
+newmtl Details
+Kd 0.150 0.150 0.160
+newmtl Bumper
+Kd 0.200 0.200 0.220
+newmtl Lights
+Kd 1.000 0.930 0.600

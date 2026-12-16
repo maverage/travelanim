@@ -1,0 +1,4 @@
+# TravelAnim material library for car-sedan
+newmtl colormap
+Kd 1 1 1
+map_Kd kenney-car.png

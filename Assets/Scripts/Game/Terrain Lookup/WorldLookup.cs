@@ -13,6 +13,7 @@ public class WorldLookup : MonoBehaviour
 
 	// Small map containing normalized height values
 	RenderTexture heightLookup;
+	public RenderTexture HeightLookupTexture => heightLookup;
 
 	public void Init(RenderTexture heightMap)
 	{

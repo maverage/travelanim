@@ -1,0 +1,4 @@
+# TravelAnim material library for train-double-car
+newmtl colormap
+Kd 1 1 1
+map_Kd kenney-train.png

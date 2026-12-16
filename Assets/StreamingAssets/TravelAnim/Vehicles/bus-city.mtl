@@ -1,0 +1,15 @@
+# TravelAnim material library for bus-city
+newmtl Material
+Kd 0.860 0.160 0.140
+newmtl Bottom
+Kd 0.180 0.180 0.200
+newmtl Windows
+Kd 0.160 0.220 0.300
+newmtl Details
+Kd 0.220 0.220 0.240
+newmtl Bumper
+Kd 0.550 0.560 0.580
+newmtl Lights
+Kd 1.000 0.930 0.600
+newmtl Top
+Kd 0.860 0.160 0.140

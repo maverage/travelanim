@@ -1,0 +1,110 @@
+# name	country	lat	lon	kind   (curated by TravelAnim; approximate coordinates)
+Milford Sound	NZ	-44.6414	167.8974	nature
+Mount Cook	NZ	-43.5950	170.1418	nature
+Franz Josef Glacier	NZ	-43.4660	170.1830	nature
+Abel Tasman National Park	NZ	-40.9367	172.9690	park
+Tongariro National Park	NZ	-39.2000	175.5800	park
+Hobbiton	NZ	-37.8721	175.6829	sight
+Green Island	AU	-16.7590	145.9730	nature
+Great Barrier Reef	AU	-18.2871	147.6992	nature
+Uluru	AU	-25.3444	131.0369	nature
+Whitsunday Islands	AU	-20.2700	148.9600	nature
+Twelve Apostles	AU	-38.6621	143.1051	nature
+Sydney Opera House	AU	-33.8568	151.2153	sight
+Yosemite National Park	US	37.8651	-119.5383	park
+Lake Tahoe	US	39.0968	-120.0324	nature
+Grand Canyon	US	36.1069	-112.1129	park
+Yellowstone National Park	US	44.4280	-110.5885	park
+Zion National Park	US	37.2982	-113.0263	park
+Death Valley	US	36.5054	-117.0794	park
+Monument Valley	US	36.9980	-110.0985	nature
+Niagara Falls	US	43.0962	-79.0377	nature
+Golden Gate Bridge	US	37.8199	-122.4783	sight
+Statue of Liberty	US	40.6892	-74.0445	sight
+Mount Rushmore	US	43.8791	-103.4591	sight
+Big Sur	US	36.2704	-121.8081	nature
+Everglades National Park	US	25.2866	-80.8987	park
+Denali National Park	US	63.1148	-151.1926	park
+Maui	US	20.7984	-156.3319	island
+Banff National Park	CA	51.4968	-115.9281	park
+Lake Louise	CA	51.4254	-116.1773	nature
+Jasper National Park	CA	52.8734	-117.9543	park
+Chichen Itza	MX	20.6843	-88.5678	sight
+Tulum	MX	20.2114	-87.4654	sight
+Machu Picchu	PE	-13.1631	-72.5450	sight
+Lake Titicaca	PE	-15.9254	-69.3354	nature
+Galapagos Islands	EC	-0.9538	-90.9656	island
+Iguazu Falls	AR	-25.6953	-54.4367	nature
+Perito Moreno Glacier	AR	-50.4967	-73.1377	nature
+Torres del Paine	CL	-50.9423	-73.4068	park
+Easter Island	CL	-27.1127	-109.3497	island
+Atacama Desert	CL	-23.8634	-69.1328	nature
+Salar de Uyuni	BO	-20.1338	-67.4891	nature
+Christ the Redeemer	BR	-22.9519	-43.2105	sight
+Angel Falls	VE	5.9701	-62.5362	nature
+Eiffel Tower	FR	48.8584	2.2945	sight
+Mont Saint-Michel	FR	48.6361	-1.5115	sight
+Mont Blanc	FR	45.8326	6.8652	nature
+Matterhorn	CH	45.9763	7.6586	nature
+Jungfraujoch	CH	46.5475	7.9853	nature
+Neuschwanstein Castle	DE	47.5576	10.7498	sight
+Cinque Terre	IT	44.1461	9.6439	sight
+Amalfi Coast	IT	40.6333	14.6029	nature
+Dolomites	IT	46.4102	11.8440	nature
+Colosseum	IT	41.8902	12.4922	sight
+Lake Como	IT	46.0160	9.2572	nature
+Santorini	GR	36.3932	25.4615	island
+Acropolis	GR	37.9715	23.7257	sight
+Meteora	GR	39.7217	21.6306	sight
+Plitvice Lakes	HR	44.8654	15.5820	park
+Lake Bled	SI	46.3625	14.0938	nature
+Sagrada Familia	ES	41.4036	2.1744	sight
+Alhambra	ES	37.1761	-3.5881	sight
+Stonehenge	GB	51.1789	-1.8262	sight
+Scottish Highlands	GB	57.1200	-4.7100	nature
+Isle of Skye	GB	57.2736	-6.2155	island
+Cliffs of Moher	IE	52.9715	-9.4309	nature
+Giant's Causeway	GB	55.2408	-6.5116	nature
+Geirangerfjord	NO	62.1049	7.0940	nature
+Lofoten	NO	68.2093	13.9296	island
+North Cape	NO	71.1685	25.7838	nature
+Blue Lagoon	IS	63.8804	-22.4495	nature
+Golden Circle	IS	64.3271	-20.1199	nature
+Cappadocia	TR	38.6431	34.8289	nature
+Pamukkale	TR	37.9137	29.1187	nature
+Petra	JO	30.3285	35.4444	sight
+Dead Sea	JO	31.5590	35.4732	nature
+Pyramids of Giza	EG	29.9792	31.1342	sight
+Valley of the Kings	EG	25.7402	32.6014	sight
+Victoria Falls	ZW	-17.9243	25.8572	nature
+Serengeti National Park	TZ	-2.3333	34.8333	park
+Mount Kilimanjaro	TZ	-3.0674	37.3556	nature
+Zanzibar	TZ	-6.1659	39.2026	island
+Masai Mara	KE	-1.4061	35.0081	park
+Table Mountain	ZA	-33.9628	18.4098	nature
+Kruger National Park	ZA	-23.9884	31.5547	park
+Okavango Delta	BW	-19.2833	22.9000	nature
+Sossusvlei	NA	-24.7271	15.3427	nature
+Sahara Merzouga	MA	31.0802	-4.0133	nature
+Mauritius Le Morne	MU	-20.4570	57.3110	nature
+Seychelles La Digue	SC	-4.3590	55.8414	island
+Maldives	MV	3.2028	73.2207	island
+Taj Mahal	IN	27.1751	78.0421	sight
+Mount Everest	NP	27.9881	86.9250	nature
+Burj Khalifa	AE	25.1972	55.2744	sight
+Angkor Wat	KH	13.4125	103.8670	sight
+Ha Long Bay	VN	20.9101	107.1839	nature
+Phi Phi Islands	TH	7.7407	98.7784	island
+Bali	ID	-8.3405	115.0920	island
+Komodo National Park	ID	-8.5434	119.4890	park
+Borobudur	ID	-7.6079	110.2038	sight
+El Nido	PH	11.1949	119.4013	nature
+Great Wall of China	CN	40.4319	116.5704	sight
+Zhangjiajie	CN	29.3250	110.4344	nature
+Guilin Li River	CN	25.0590	110.4410	nature
+Mount Fuji	JP	35.3606	138.7274	nature
+Kyoto Fushimi Inari	JP	34.9671	135.7727	sight
+Jeju Island	KR	33.4890	126.4983	island
+Bora Bora	PF	-16.5004	-151.7415	island
+Fiji Mamanuca Islands	FJ	-17.6730	177.1000	island
+Antarctica McMurdo	AQ	-77.8419	166.6863	nature
