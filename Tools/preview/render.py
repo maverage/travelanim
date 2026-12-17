@@ -129,7 +129,11 @@ def grade_imagery(image, signed):
     water = np.clip(bluish + smooth_ * not_green, 0, 1) * smooth_ ** .5 * dark * np.clip((signed + 3) / 2, 0, 1)
     # Offshore is sea unless the imagery clearly shows land: small islands
     # (Rottnest) are missing from the game's mask.
-    land_evidence = np.maximum.reduce([np.clip((texture - 9) / 4, 0, 1), np.clip((mean - 125) / 30, 0, 1),
+    # Grey-blue sea with sun glint and cloud specks (off northern Taiwan) is
+    # textured and bright too, but its surroundings are bluish (G < B), where
+    # land, sand and plants are not: there only the green evidence counts.
+    cloud = np.clip((1 - cv.GaussianBlur(a[:, :, 1] - a[:, :, 2], (0, 0), 4)) / 6, 0, 1)
+    land_evidence = np.maximum.reduce([np.maximum(np.clip((texture - 9) / 4, 0, 1), np.clip((mean - 125) / 30, 0, 1)) * (1 - cloud),
                                        np.clip((a[:, :, 1] - a[:, :, 2] - 8) / 6, 0, 1)])
     land_evidence = cv.dilate(land_evidence, np.ones((5, 5), np.uint8))
     water = np.maximum(water, np.clip((signed - 1) / 5, 0, 1) * (1 - land_evidence))

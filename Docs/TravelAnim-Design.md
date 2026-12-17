@@ -237,6 +237,9 @@ Gotchas:
   starts and the coast drive ends at PER), QR901 to DOH, QR67 to FRA, car to Reutlingen. 17 stops, 16 legs, 60 fps; the
   overview centre is the automatic route mean. Copied, not linked: later edits to Australia's Perth section do not propagate.
   `preview.sh` renders it in portrait. No Studio shortcut in Unity yet.
+  Preview imagery: offshore, bright or textured pixels count as island evidence only where their surroundings are not bluish
+  (G ≥ B), so the grey-blue sea with sun glint and cloud specks off northern Taiwan becomes ocean; Rottnest, Garden Island and
+  the Ha Long Bay karsts stay. This changes render.py, so all cached chunks are rendered again on the next run.
 - [x] 2026-12-17 (owner request): EK394 lands at Hanoi Airport (HAN); a bus runs to Hanoi Old Town, where the VIP Sleeper Bus to
   Hà Giang starts. Australia: in Perth a bus goes to Fremantle Port (Rottnest ferry terminal), the ferry goes to Rottnest Island and
   back, then a bus returns to Perth. Both samples export at 60 fps (`export.fps`, also the preview renderer's default) and render
