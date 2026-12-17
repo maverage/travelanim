@@ -43,11 +43,21 @@
       "labelTitle": "Dubai · DXB"
     },
     {
-      "name": "Hanoi",
+      "name": "Hanoi Airport",
       "country": "Vietnam",
       "countryCode": "VN",
-      "lat": 21.0285,
-      "lon": 105.8542
+      "lat": 21.221,
+      "lon": 105.807,
+      "kind": "Airport",
+      "code": "HAN",
+      "labelTitle": "Hanoi · HAN"
+    },
+    {
+      "name": "Hanoi Old Town",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 21.0345,
+      "lon": 105.85
     },
     {
       "name": "Hà Giang",
@@ -342,11 +352,27 @@
       "lon": 115.856
     },
     {
+      "name": "Fremantle Port",
+      "country": "Australia",
+      "countryCode": "AU",
+      "lat": -32.0547,
+      "lon": 115.742,
+      "labelSubtitle": "Rottnest ferry terminal"
+    },
+    {
       "name": "Rottnest Island",
       "country": "Australia",
       "countryCode": "AU",
       "lat": -31.996,
       "lon": 115.541
+    },
+    {
+      "name": "Fremantle Port",
+      "country": "Australia",
+      "countryCode": "AU",
+      "lat": -32.0547,
+      "lon": 115.742,
+      "labelSubtitle": "Rottnest ferry terminal"
     },
     {
       "name": "Perth",
@@ -533,14 +559,48 @@
     {
       "mode": "Bus",
       "vehicleId": "bus-city",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 21.221,
+          "lon": 105.807
+        },
+        {
+          "lat": 21.18,
+          "lon": 105.8
+        },
+        {
+          "lat": 21.12,
+          "lon": 105.802
+        },
+        {
+          "lat": 21.09,
+          "lon": 105.818
+        },
+        {
+          "lat": 21.058,
+          "lon": 105.838
+        },
+        {
+          "lat": 21.0345,
+          "lon": 105.85
+        }
+      ]
+    },
+    {
+      "mode": "Bus",
+      "vehicleId": "bus-city",
       "caption": "VIP Sleeper Bus",
       "duration": 3.0,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
       "path": [
         {
-          "lat": 21.0285,
-          "lon": 105.8542
+          "lat": 21.0345,
+          "lon": 105.85
         },
         {
           "lat": 21.32,
@@ -1519,10 +1579,10 @@
       "duration": 4.5
     },
     {
-      "mode": "Ship",
-      "vehicleId": "ship-ferry",
+      "mode": "Bus",
+      "vehicleId": "bus-city",
       "caption": "",
-      "duration": 3.0,
+      "duration": 2.5,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
       "path": [
@@ -1531,20 +1591,58 @@
           "lon": 115.856
         },
         {
+          "lat": -31.972,
+          "lon": 115.825
+        },
+        {
           "lat": -31.99,
-          "lon": 115.82
+          "lon": 115.795
         },
         {
-          "lat": -32.025,
-          "lon": 115.78
+          "lat": -32.018,
+          "lon": 115.772
         },
         {
-          "lat": -32.047,
-          "lon": 115.74
+          "lat": -32.042,
+          "lon": 115.756
         },
         {
-          "lat": -32.04,
-          "lon": 115.68
+          "lat": -32.0547,
+          "lon": 115.742
+        }
+      ]
+    },
+    {
+      "mode": "Ship",
+      "vehicleId": "ship-ferry",
+      "caption": "",
+      "duration": 3.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": -32.0547,
+          "lon": 115.742
+        },
+        {
+          "lat": -32.051,
+          "lon": 115.733
+        },
+        {
+          "lat": -32.046,
+          "lon": 115.716
+        },
+        {
+          "lat": -32.034,
+          "lon": 115.675
+        },
+        {
+          "lat": -32.016,
+          "lon": 115.605
+        },
+        {
+          "lat": -32.002,
+          "lon": 115.562
         },
         {
           "lat": -31.996,
@@ -1565,20 +1663,58 @@
           "lon": 115.541
         },
         {
-          "lat": -32.04,
-          "lon": 115.68
+          "lat": -32.002,
+          "lon": 115.562
         },
         {
-          "lat": -32.047,
-          "lon": 115.74
+          "lat": -32.016,
+          "lon": 115.605
         },
         {
-          "lat": -32.025,
-          "lon": 115.78
+          "lat": -32.034,
+          "lon": 115.675
+        },
+        {
+          "lat": -32.046,
+          "lon": 115.716
+        },
+        {
+          "lat": -32.051,
+          "lon": 115.733
+        },
+        {
+          "lat": -32.0547,
+          "lon": 115.742
+        }
+      ]
+    },
+    {
+      "mode": "Bus",
+      "vehicleId": "bus-city",
+      "caption": "",
+      "duration": 2.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": -32.0547,
+          "lon": 115.742
+        },
+        {
+          "lat": -32.042,
+          "lon": 115.756
+        },
+        {
+          "lat": -32.018,
+          "lon": 115.772
         },
         {
           "lat": -31.99,
-          "lon": 115.82
+          "lon": 115.795
+        },
+        {
+          "lat": -31.972,
+          "lon": 115.825
         },
         {
           "lat": -31.96,
@@ -1784,6 +1920,6 @@
   },
   "export": {
     "fileName": "Australia",
-    "fps": 30
+    "fps": 60
   }
 }

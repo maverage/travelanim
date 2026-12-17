@@ -43,11 +43,21 @@
       "labelTitle": "Dubai · DXB"
     },
     {
-      "name": "Hanoi",
+      "name": "Hanoi Airport",
       "country": "Vietnam",
       "countryCode": "VN",
-      "lat": 21.0285,
-      "lon": 105.8542
+      "lat": 21.221,
+      "lon": 105.807,
+      "kind": "Airport",
+      "code": "HAN",
+      "labelTitle": "Hanoi · HAN"
+    },
+    {
+      "name": "Hanoi Old Town",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 21.0345,
+      "lon": 105.85
     },
     {
       "name": "Hà Giang",
@@ -459,14 +469,48 @@
     {
       "mode": "Bus",
       "vehicleId": "bus-city",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 21.221,
+          "lon": 105.807
+        },
+        {
+          "lat": 21.18,
+          "lon": 105.8
+        },
+        {
+          "lat": 21.12,
+          "lon": 105.802
+        },
+        {
+          "lat": 21.09,
+          "lon": 105.818
+        },
+        {
+          "lat": 21.058,
+          "lon": 105.838
+        },
+        {
+          "lat": 21.0345,
+          "lon": 105.85
+        }
+      ]
+    },
+    {
+      "mode": "Bus",
+      "vehicleId": "bus-city",
       "caption": "VIP Sleeper Bus",
       "duration": 3.0,
       "pathSource": "Custom",
       "pathInfo": "Illustrative waypoints",
       "path": [
         {
-          "lat": 21.0285,
-          "lon": 105.8542
+          "lat": 21.0345,
+          "lon": 105.85
         },
         {
           "lat": 21.32,
@@ -1441,6 +1485,6 @@
   },
   "export": {
     "fileName": "Oebisfelde",
-    "fps": 30
+    "fps": 60
   }
 }
