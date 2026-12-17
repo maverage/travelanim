@@ -244,6 +244,8 @@ Gotchas:
   those within 1.5 s either side) instead of the plain 1.5 s minimum, so close-ups stay sharp right up to a take-off zoom and are
   sharp again as soon as a landing zoom ends (STR take-off and TPE landing were on the coarse base map before). Bursts under 3 s
   are still suppressed. Chunk metadata format 2: the dependency margin is 3.5 s, as the filter looks 3 s ahead.
+  Stop cards are placed with round() instead of int(): a stop centred in a resting view projects to 960 ± 1e-4 px, and
+  truncating flipped the card by a pixel every frame (visible flicker in all samples).
 - [x] 2026-12-17 (owner request): EK394 lands at Hanoi Airport (HAN); a bus runs to Hanoi Old Town, where the VIP Sleeper Bus to
   Hà Giang starts. Australia: in Perth a bus goes to Fremantle Port (Rottnest ferry terminal), the ferry goes to Rottnest Island and
   back, then a bus returns to Perth. Both samples export at 60 fps (`export.fps`, also the preview renderer's default) and render

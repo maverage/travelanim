@@ -779,7 +779,9 @@ class Renderer:
         if t < arr[j] + stay[j] + .3 and np.max(abs(project(P.points[j] * P.R) - C)) < px(225):
             s = stops[j]
             x, y = project(P.points[j] * P.R)
-            x, y = int(x), int(y)
+            # round, not int: a stop centred in a resting view sits at 960 +- 1e-4,
+            # and truncating that flips the card by a pixel every frame.
+            x, y = round(float(x)), round(float(y))
             name = P.card(j, j - 1 if j > 0 else 0).upper()
             sub = (s.get('labelSubtitle') or s['country']).upper()
             ww = int(max(bold.getlength(name), small.getlength(sub))) + px(126)
