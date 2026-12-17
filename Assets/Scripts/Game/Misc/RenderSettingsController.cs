@@ -4,6 +4,9 @@ using UnityEngine;
 
 public class RenderSettingsController : MonoBehaviour
 {
+	public enum TerrainQuality { High, Low }
+	public enum ShadowQuality { High, Low, Disabled }
+
 
 	[Header("Culling Settings")]
 	const float minCullDst = 0.01f;
@@ -28,31 +31,31 @@ public class RenderSettingsController : MonoBehaviour
 		ApplySettings();
 	}
 
-	public static void SetTerrainQuality(Settings.TerrainQuality terrainQuality)
+	public static void SetTerrainQuality(TerrainQuality terrainQuality)
 	{
-		if (terrainQuality == Settings.TerrainQuality.High)
+		if (terrainQuality == TerrainQuality.High)
 		{
 			Instance.lodSystem.mode = SimpleLodSystem.Mode.Auto;
 		}
-		else if (terrainQuality == Settings.TerrainQuality.Low)
+		else if (terrainQuality == TerrainQuality.Low)
 		{
 			Instance.lodSystem.mode = SimpleLodSystem.Mode.ForceLowRes;
 		}
 	}
 
-	public static void SetShadowQuality(Settings.ShadowQuality quality)
+	public static void SetShadowQuality(ShadowQuality quality)
 	{
 		switch (quality)
 		{
-			case Settings.ShadowQuality.High:
+			case ShadowQuality.High:
 				Instance.mainLight.shadows = LightShadows.Soft;
 				Instance.mainLight.shadowResolution = UnityEngine.Rendering.LightShadowResolution.VeryHigh;
 				break;
-			case Settings.ShadowQuality.Low:
+			case ShadowQuality.Low:
 				Instance.mainLight.shadows = LightShadows.Soft;
 				Instance.mainLight.shadowResolution = UnityEngine.Rendering.LightShadowResolution.Medium;
 				break;
-			case Settings.ShadowQuality.Disabled:
+			case ShadowQuality.Disabled:
 				Instance.mainLight.shadows = LightShadows.None;
 				break;
 		}

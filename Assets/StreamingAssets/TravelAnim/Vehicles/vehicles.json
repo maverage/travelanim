@@ -1,0 +1,40 @@
+{
+  "_comment": "TravelAnim vehicle catalogue. Models are OBJ files in this folder, normalized to forward = +Z, up = +Y, length = 1 (see README). 'size' is relative to a car. Add your own vehicles by dropping an OBJ/MTL here and adding an entry.",
+  "vehicles": [
+    {"id": "metro", "name": "Airport metro", "mode": "Train", "size": 1, "parts": [{"model": "train-city-head"}, {"model": "train-city-car"}, {"model": "train-city-car2"}, {"model": "train-city-head", "reverse": true}], "credit": "Kenney Train Kit (CC0)"},
+    {"id": "sbahn", "name": "S-Bahn", "mode": "Train", "size": 1, "parts": [{"model": "train-city-head"}, {"model": "train-city-car"}, {"model": "train-city-car2"}, {"model": "train-city-head", "reverse": true}], "recolor": [{"from": "#C8C8DA", "to": "#E2001A"}], "credit": "Kenney Train Kit (CC0)"},
+    {"id": "ice", "name": "ICE", "mode": "Train", "size": 1, "parts": [{"model": "train-bullet-head"}, {"model": "train-bullet-car"}, {"model": "train-bullet-car2"}, {"model": "train-bullet-car"}, {"model": "train-bullet-head", "reverse": true}], "recolor": [{"from": "#5E72CA", "to": "#F2F2F0"}], "credit": "Kenney Train Kit (CC0)"},
+    {"id": "stadtbahn", "name": "Stuttgart Stadtbahn", "mode": "Train", "size": 1, "parts": [{"model": "stadtbahn"}, {"model": "stadtbahn", "reverse": true}], "credit": "Kenney Train Kit (CC0)"},
+    {"id": "motorbike", "name": "Motorbike", "mode": "Motorbike", "size": 1, "parts": [{"model": "motorbike"}], "credit": "TravelAnim", "default": true},
+    { "id": "airliner", "name": "Airliner", "mode": "Plane", "size": 2.2, "default": true, "parts": [ { "model": "airliner" } ], "credit": "Jetliner by NuclearOsmosis (CC0)" },
+    { "id": "helicopter", "name": "Helicopter", "mode": "Helicopter", "size": 1.6, "default": true, "parts": [ { "model": "helicopter" } ], "credit": "Helicopter by drummyfish (CC0)" },
+
+    { "id": "car-sedan", "name": "Sedan", "mode": "Car", "size": 1.0, "default": true, "parts": [ { "model": "car-sedan" } ], "credit": "Kenney Car Kit (CC0)" },
+    { "id": "car-suv", "name": "SUV", "mode": "Car", "size": 1.05, "parts": [ { "model": "car-suv" } ], "credit": "Kenney Car Kit (CC0)" },
+    { "id": "car-sports", "name": "Sports car", "mode": "Car", "size": 1.0, "parts": [ { "model": "car-sports" } ], "credit": "Kenney Car Kit (CC0)" },
+    { "id": "car-taxi", "name": "Taxi", "mode": "Car", "size": 1.05, "parts": [ { "model": "car-taxi" } ], "credit": "Kenney Car Kit (CC0)" },
+    { "id": "car-van", "name": "Camper van", "mode": "Car", "size": 1.05, "parts": [ { "model": "car-van" } ], "credit": "Kenney Car Kit (CC0)" },
+    { "id": "car-police", "name": "Police car", "mode": "Car", "size": 1.1, "parts": [ { "model": "car-police" } ], "credit": "Kenney Car Kit (CC0)" },
+    { "id": "truck", "name": "Pickup truck", "mode": "Car", "size": 1.1, "parts": [ { "model": "truck" } ], "credit": "Kenney Car Kit (CC0)" },
+
+    { "id": "bus-city", "name": "Coach", "mode": "Bus", "size": 1.6, "default": true, "parts": [ { "model": "bus-city" } ], "credit": "Quaternius Public Transport (CC0)" },
+    { "id": "bus-school", "name": "School bus", "mode": "Bus", "size": 1.7, "parts": [ { "model": "bus-school" } ], "credit": "Quaternius Public Transport (CC0)" },
+
+    { "id": "train-bullet", "name": "High-speed train", "mode": "Train", "size": 1.0, "default": true, "parts": [ { "model": "train-bullet-head" }, { "model": "train-bullet-car" }, { "model": "train-bullet-car2" }, { "model": "train-bullet-car" }, { "model": "train-bullet-head", "reverse": true } ], "credit": "Kenney Train Kit (CC0)" },
+    { "id": "train-intercity", "name": "Intercity train", "mode": "Train", "size": 1.0, "parts": [ { "model": "train-city-head" }, { "model": "train-city-car" }, { "model": "train-city-car2" }, { "model": "train-city-head", "reverse": true } ], "credit": "Kenney Train Kit (CC0)" },
+    { "id": "train-double", "name": "Double-decker train", "mode": "Train", "size": 1.0, "parts": [ { "model": "train-double-head" }, { "model": "train-double-car" }, { "model": "train-double-car" }, { "model": "train-double-head", "reverse": true } ], "credit": "Kenney Train Kit (CC0)" },
+    { "id": "train-steam", "name": "Steam train", "mode": "Train", "size": 1.0, "parts": [ { "model": "train-steam-head" }, { "model": "train-passenger-car" }, { "model": "train-passenger-car" }, { "model": "train-passenger-car" } ], "credit": "Kenney Train Kit (CC0)" },
+    { "id": "train-diesel", "name": "Diesel train", "mode": "Train", "size": 1.0, "parts": [ { "model": "train-diesel-head" }, { "model": "train-passenger-car" }, { "model": "train-passenger-car" } ], "credit": "Kenney Train Kit (CC0)" },
+    { "id": "tram", "name": "Tram", "mode": "Train", "size": 1.0, "parts": [ { "model": "tram" }, { "model": "tram", "reverse": true } ], "credit": "Kenney Train Kit (CC0)" },
+
+    { "id": "ship-ferry", "name": "Ferry", "mode": "Ship", "size": 2.2, "default": true, "parts": [ { "model": "ship-ferry" } ], "credit": "Kenney Watercraft Kit (CC0)" },
+    { "id": "ship-cruise", "name": "Cruise ship", "mode": "Ship", "size": 2.8, "parts": [ { "model": "ship-cruise" } ], "credit": "Kenney Watercraft Kit (CC0)" },
+    { "id": "ship-cargo", "name": "Cargo ship", "mode": "Ship", "size": 2.4, "parts": [ { "model": "ship-cargo" } ], "credit": "Kenney Watercraft Kit (CC0)" },
+    { "id": "boat-sail", "name": "Sailboat", "mode": "Ship", "size": 1.4, "parts": [ { "model": "boat-sail" } ], "credit": "Kenney Watercraft Kit (CC0)" },
+    { "id": "boat-speed", "name": "Speedboat", "mode": "Ship", "size": 1.2, "parts": [ { "model": "boat-speed" } ], "credit": "Kenney Watercraft Kit (CC0)" },
+    { "id": "boat-fishing", "name": "Fishing boat", "mode": "Ship", "size": 1.3, "parts": [ { "model": "boat-fishing" } ], "credit": "Kenney Watercraft Kit (CC0)" },
+
+    { "id": "bicycle", "name": "Bicycle", "mode": "Bicycle", "size": 0.8, "default": true, "parts": [ { "model": "bicycle" } ], "credit": "Quaternius Public Transport (CC0)" },
+    { "id": "walker", "name": "Walker", "mode": "Walk", "size": 0.5, "default": true, "parts": [ { "model": "@walker" } ] }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "title": "Vietnam to Thailand",
+  "stops": [
+    { "name": "Hanoi", "country": "Vietnam", "countryCode": "VN", "lat": 21.0285, "lon": 105.8542 },
+    { "name": "Da Nang", "country": "Vietnam", "countryCode": "VN", "lat": 16.0544, "lon": 108.2022 },
+    { "name": "Bangkok", "country": "Thailand", "countryCode": "TH", "lat": 13.7563, "lon": 100.5018 },
+    { "name": "Trat", "country": "Thailand", "countryCode": "TH", "lat": 12.2428, "lon": 102.5175 },
+    { "name": "Koh Chang", "country": "Thailand", "countryCode": "TH", "lat": 12.14, "lon": 102.28 }
+  ],
+  "legs": [
+    { "mode": "Train", "pathSource": "Custom", "pathInfo": "Illustrative coastal route", "path": [
+      { "lat": 21.0285, "lon": 105.8542 }, { "lat": 20.25, "lon": 105.97 },
+      { "lat": 18.67, "lon": 105.68 }, { "lat": 17.47, "lon": 106.6 },
+      { "lat": 16.46, "lon": 107.59 }, { "lat": 16.0544, "lon": 108.2022 }
+    ] },
+    { "mode": "Plane" },
+    { "mode": "Bus", "pathSource": "Custom", "pathInfo": "Illustrative coastal route", "path": [
+      { "lat": 13.7563, "lon": 100.5018 }, { "lat": 13.68, "lon": 100.84 },
+      { "lat": 13.49, "lon": 101.0 }, { "lat": 13.08, "lon": 101.05 },
+      { "lat": 12.77, "lon": 101.28 }, { "lat": 12.71, "lon": 101.75 },
+      { "lat": 12.65, "lon": 102.1 }, { "lat": 12.52, "lon": 102.27 },
+      { "lat": 12.2428, "lon": 102.5175 }
+    ] },
+    { "mode": "Ship" }
+  ],
+  "style": { "showUpcomingRoute": true },
+  "export": { "format": "MP4_H264", "fps": 30 }
+}

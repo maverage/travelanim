@@ -1,0 +1,1925 @@
+{
+  "title": "Ostfildern via Asia - Australia",
+  "stops": [
+    {
+      "name": "Ostfildern",
+      "country": "Germany",
+      "countryCode": "DE",
+      "lat": 48.72,
+      "lon": 9.27
+    },
+    {
+      "name": "Stuttgart Hbf",
+      "country": "Germany",
+      "countryCode": "DE",
+      "lat": 48.784,
+      "lon": 9.182
+    },
+    {
+      "name": "Munich Hbf",
+      "country": "Germany",
+      "countryCode": "DE",
+      "lat": 48.14,
+      "lon": 11.559
+    },
+    {
+      "name": "Munich Airport",
+      "country": "Germany",
+      "countryCode": "DE",
+      "lat": 48.354,
+      "lon": 11.786,
+      "kind": "Airport",
+      "code": "MUC",
+      "labelTitle": "Munich · MUC"
+    },
+    {
+      "name": "Dubai",
+      "country": "United Arab Emirates",
+      "countryCode": "AE",
+      "lat": 25.253,
+      "lon": 55.365,
+      "kind": "Airport",
+      "code": "DXB",
+      "labelTitle": "Dubai · DXB"
+    },
+    {
+      "name": "Hanoi Airport",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 21.221,
+      "lon": 105.807,
+      "kind": "Airport",
+      "code": "HAN",
+      "labelTitle": "Hanoi · HAN"
+    },
+    {
+      "name": "Hanoi Old Town",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 21.0345,
+      "lon": 105.85
+    },
+    {
+      "name": "Hà Giang",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 22.824,
+      "lon": 104.984
+    },
+    {
+      "name": "Du Già",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 22.924,
+      "lon": 105.222
+    },
+    {
+      "name": "Đồng Văn",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 23.279,
+      "lon": 105.362
+    },
+    {
+      "name": "Lũng Cú",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 23.3638,
+      "lon": 105.3165,
+      "labelSubtitle": "Flag tower at the Chinese border"
+    },
+    {
+      "name": "Yên Minh",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 23.117,
+      "lon": 105.142
+    },
+    {
+      "name": "Hà Giang",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 22.824,
+      "lon": 104.984
+    },
+    {
+      "name": "Hạ Long",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 20.95,
+      "lon": 107.047
+    },
+    {
+      "name": "Cát Bà",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 20.726,
+      "lon": 107.05
+    },
+    {
+      "name": "Hạ Long",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 20.95,
+      "lon": 107.047
+    },
+    {
+      "name": "Ninh Bình",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 20.25,
+      "lon": 105.974
+    },
+    {
+      "name": "Hanoi Airport",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 21.221,
+      "lon": 105.807,
+      "kind": "Airport",
+      "code": "HAN",
+      "labelTitle": "Hanoi · HAN"
+    },
+    {
+      "name": "Huế Airport",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 16.401,
+      "lon": 107.703,
+      "kind": "Airport",
+      "code": "HUI",
+      "labelTitle": "Huế · HUI"
+    },
+    {
+      "name": "Huế Downtown",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 16.4563,
+      "lon": 107.5775
+    },
+    {
+      "name": "Da Nang",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 16.067,
+      "lon": 108.21
+    },
+    {
+      "name": "Hội An",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 15.88,
+      "lon": 108.33
+    },
+    {
+      "name": "Da Nang",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 16.067,
+      "lon": 108.21
+    },
+    {
+      "name": "Da Lat",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 11.941,
+      "lon": 108.438
+    },
+    {
+      "name": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 10.78,
+      "lon": 106.697
+    },
+    {
+      "name": "Củ Chi Tunnels",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 11.141,
+      "lon": 106.463
+    },
+    {
+      "name": "Mỹ Tho",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 10.355,
+      "lon": 106.36,
+      "labelSubtitle": "Mekong Delta",
+      "stayDuration": 2
+    },
+    {
+      "name": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "lat": 10.78,
+      "lon": 106.697
+    },
+    {
+      "name": "Bangkok Airport",
+      "country": "Thailand",
+      "countryCode": "TH",
+      "lat": 13.69,
+      "lon": 100.75,
+      "kind": "Airport",
+      "code": "BKK",
+      "labelTitle": "Bangkok · BKK"
+    },
+    {
+      "name": "Trat Airport",
+      "country": "Thailand",
+      "countryCode": "TH",
+      "lat": 12.275,
+      "lon": 102.319,
+      "kind": "Airport",
+      "code": "TDX",
+      "labelTitle": "Trat · TDX"
+    },
+    {
+      "name": "Ao Thammachat",
+      "country": "Thailand",
+      "countryCode": "TH",
+      "lat": 12.191,
+      "lon": 102.303,
+      "labelSubtitle": "Trat ferry pier"
+    },
+    {
+      "name": "Ao Sapparot",
+      "country": "Thailand",
+      "countryCode": "TH",
+      "lat": 12.142,
+      "lon": 102.275,
+      "labelSubtitle": "Koh Chang ferry pier"
+    },
+    {
+      "name": "Mercure Koh Chang Hideaway",
+      "country": "Thailand",
+      "countryCode": "TH",
+      "lat": 11.988336,
+      "lon": 102.298261,
+      "labelSubtitle": "Koh Chang",
+      "stayDuration": 2,
+      "labelTitle": "Mercure Hideaway"
+    },
+    {
+      "name": "Ao Sapparot",
+      "country": "Thailand",
+      "countryCode": "TH",
+      "lat": 12.142,
+      "lon": 102.275,
+      "labelSubtitle": "Koh Chang ferry pier"
+    },
+    {
+      "name": "Ao Thammachat",
+      "country": "Thailand",
+      "countryCode": "TH",
+      "lat": 12.191,
+      "lon": 102.303,
+      "labelSubtitle": "Trat ferry pier"
+    },
+    {
+      "name": "Bangkok Airport",
+      "country": "Thailand",
+      "countryCode": "TH",
+      "lat": 13.69,
+      "lon": 100.75,
+      "kind": "Airport",
+      "code": "BKK",
+      "labelTitle": "Bangkok · BKK"
+    },
+    {
+      "name": "Bangkok Downtown",
+      "country": "Thailand",
+      "countryCode": "TH",
+      "lat": 13.73056,
+      "lon": 100.54167,
+      "stayDuration": 2
+    },
+    {
+      "name": "Bangkok Airport",
+      "country": "Thailand",
+      "countryCode": "TH",
+      "lat": 13.69,
+      "lon": 100.75,
+      "kind": "Airport",
+      "code": "BKK",
+      "labelTitle": "Bangkok · BKK"
+    },
+    {
+      "name": "Guangzhou",
+      "country": "China",
+      "countryCode": "CN",
+      "lat": 23.129,
+      "lon": 113.264
+    },
+    {
+      "name": "Hong Kong",
+      "country": "Hong Kong",
+      "countryCode": "HK",
+      "lat": 22.304,
+      "lon": 114.165,
+      "labelSubtitle": "West Kowloon"
+    },
+    {
+      "name": "Guangzhou",
+      "country": "China",
+      "countryCode": "CN",
+      "lat": 23.129,
+      "lon": 113.264
+    },
+    {
+      "name": "Sydney",
+      "country": "Australia",
+      "countryCode": "AU",
+      "lat": -33.858,
+      "lon": 151.214,
+      "fireworks": true,
+      "stayDuration": 5,
+      "labelSubtitle": "Happy New Year 2027"
+    },
+    {
+      "name": "Brisbane",
+      "country": "Australia",
+      "countryCode": "AU",
+      "lat": -27.47,
+      "lon": 153.026
+    },
+    {
+      "name": "Perth",
+      "country": "Australia",
+      "countryCode": "AU",
+      "lat": -31.96,
+      "lon": 115.856
+    },
+    {
+      "name": "Fremantle Port",
+      "country": "Australia",
+      "countryCode": "AU",
+      "lat": -32.0547,
+      "lon": 115.742,
+      "labelSubtitle": "Rottnest ferry terminal"
+    },
+    {
+      "name": "Rottnest Island",
+      "country": "Australia",
+      "countryCode": "AU",
+      "lat": -31.996,
+      "lon": 115.541
+    },
+    {
+      "name": "Fremantle Port",
+      "country": "Australia",
+      "countryCode": "AU",
+      "lat": -32.0547,
+      "lon": 115.742,
+      "labelSubtitle": "Rottnest ferry terminal"
+    },
+    {
+      "name": "Perth",
+      "country": "Australia",
+      "countryCode": "AU",
+      "lat": -31.96,
+      "lon": 115.856
+    },
+    {
+      "name": "Esperance",
+      "country": "Australia",
+      "countryCode": "AU",
+      "lat": -33.86,
+      "lon": 121.89
+    },
+    {
+      "name": "Perth",
+      "country": "Australia",
+      "countryCode": "AU",
+      "lat": -31.96,
+      "lon": 115.856
+    },
+    {
+      "name": "Dubai",
+      "country": "United Arab Emirates",
+      "countryCode": "AE",
+      "lat": 25.253,
+      "lon": 55.365,
+      "kind": "Airport",
+      "code": "DXB",
+      "labelTitle": "Dubai · DXB"
+    },
+    {
+      "name": "Frankfurt Airport",
+      "country": "Germany",
+      "countryCode": "DE",
+      "lat": 50.05,
+      "lon": 8.57,
+      "kind": "Airport",
+      "code": "FRA",
+      "labelTitle": "Frankfurt · FRA"
+    },
+    {
+      "name": "Stuttgart Hbf",
+      "country": "Germany",
+      "countryCode": "DE",
+      "lat": 48.784,
+      "lon": 9.182
+    },
+    {
+      "name": "Ostfildern",
+      "country": "Germany",
+      "countryCode": "DE",
+      "lat": 48.72,
+      "lon": 9.27
+    }
+  ],
+  "legs": [
+    {
+      "mode": "Train",
+      "vehicleId": "stadtbahn",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 48.72,
+          "lon": 9.27
+        },
+        {
+          "lat": 48.734,
+          "lon": 9.25
+        },
+        {
+          "lat": 48.75,
+          "lon": 9.22
+        },
+        {
+          "lat": 48.766,
+          "lon": 9.18
+        },
+        {
+          "lat": 48.776,
+          "lon": 9.178
+        },
+        {
+          "lat": 48.784,
+          "lon": 9.182
+        }
+      ],
+      "lineColor": "#FFBE08"
+    },
+    {
+      "mode": "Train",
+      "vehicleId": "ice",
+      "caption": "",
+      "duration": 3.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 48.784,
+          "lon": 9.182
+        },
+        {
+          "lat": 48.74,
+          "lon": 9.31
+        },
+        {
+          "lat": 48.63,
+          "lon": 9.46
+        },
+        {
+          "lat": 48.4,
+          "lon": 9.99
+        },
+        {
+          "lat": 48.36,
+          "lon": 10.9
+        },
+        {
+          "lat": 48.15,
+          "lon": 11.46
+        },
+        {
+          "lat": 48.14,
+          "lon": 11.559
+        }
+      ]
+    },
+    {
+      "mode": "Train",
+      "vehicleId": "sbahn",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 48.14,
+          "lon": 11.559
+        },
+        {
+          "lat": 48.14,
+          "lon": 11.58
+        },
+        {
+          "lat": 48.127,
+          "lon": 11.605
+        },
+        {
+          "lat": 48.17,
+          "lon": 11.65
+        },
+        {
+          "lat": 48.24,
+          "lon": 11.68
+        },
+        {
+          "lat": 48.35,
+          "lon": 11.72
+        },
+        {
+          "lat": 48.354,
+          "lon": 11.786
+        }
+      ]
+    },
+    {
+      "mode": "Plane",
+      "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "EK50",
+      "duration": 5.0
+    },
+    {
+      "mode": "Plane",
+      "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "EK394",
+      "duration": 5.0
+    },
+    {
+      "mode": "Bus",
+      "vehicleId": "bus-city",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 21.221,
+          "lon": 105.807
+        },
+        {
+          "lat": 21.18,
+          "lon": 105.8
+        },
+        {
+          "lat": 21.12,
+          "lon": 105.802
+        },
+        {
+          "lat": 21.09,
+          "lon": 105.818
+        },
+        {
+          "lat": 21.058,
+          "lon": 105.838
+        },
+        {
+          "lat": 21.0345,
+          "lon": 105.85
+        }
+      ]
+    },
+    {
+      "mode": "Bus",
+      "vehicleId": "bus-city",
+      "caption": "VIP Sleeper Bus",
+      "duration": 3.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 21.0345,
+          "lon": 105.85
+        },
+        {
+          "lat": 21.32,
+          "lon": 105.4
+        },
+        {
+          "lat": 21.82,
+          "lon": 105.22
+        },
+        {
+          "lat": 22.41,
+          "lon": 104.87
+        },
+        {
+          "lat": 22.824,
+          "lon": 104.984
+        }
+      ]
+    },
+    {
+      "mode": "Motorbike",
+      "vehicleId": "motorbike",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 22.824,
+          "lon": 104.984
+        },
+        {
+          "lat": 22.78,
+          "lon": 105.04
+        },
+        {
+          "lat": 22.86,
+          "lon": 105.15
+        },
+        {
+          "lat": 22.855,
+          "lon": 105.215
+        },
+        {
+          "lat": 22.924,
+          "lon": 105.222
+        }
+      ]
+    },
+    {
+      "mode": "Motorbike",
+      "vehicleId": "motorbike",
+      "caption": "",
+      "duration": 3.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 22.924,
+          "lon": 105.222
+        },
+        {
+          "lat": 22.99,
+          "lon": 105.27
+        },
+        {
+          "lat": 23.09,
+          "lon": 105.36
+        },
+        {
+          "lat": 23.165,
+          "lon": 105.41
+        },
+        {
+          "lat": 23.255,
+          "lon": 105.395
+        },
+        {
+          "lat": 23.279,
+          "lon": 105.362
+        }
+      ]
+    },
+    {
+      "mode": "Motorbike",
+      "vehicleId": "motorbike",
+      "caption": "",
+      "duration": 2.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 23.279,
+          "lon": 105.362
+        },
+        {
+          "lat": 23.3,
+          "lon": 105.338
+        },
+        {
+          "lat": 23.322,
+          "lon": 105.323
+        },
+        {
+          "lat": 23.345,
+          "lon": 105.319
+        },
+        {
+          "lat": 23.3638,
+          "lon": 105.3165
+        }
+      ]
+    },
+    {
+      "mode": "Motorbike",
+      "vehicleId": "motorbike",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 23.3638,
+          "lon": 105.3165
+        },
+        {
+          "lat": 23.342,
+          "lon": 105.301
+        },
+        {
+          "lat": 23.312,
+          "lon": 105.282
+        },
+        {
+          "lat": 23.272,
+          "lon": 105.257
+        },
+        {
+          "lat": 23.245,
+          "lon": 105.26
+        },
+        {
+          "lat": 23.174,
+          "lon": 105.25
+        },
+        {
+          "lat": 23.117,
+          "lon": 105.142
+        }
+      ]
+    },
+    {
+      "mode": "Motorbike",
+      "vehicleId": "motorbike",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 23.117,
+          "lon": 105.142
+        },
+        {
+          "lat": 23.13,
+          "lon": 105.02
+        },
+        {
+          "lat": 23.066,
+          "lon": 104.99
+        },
+        {
+          "lat": 23.037,
+          "lon": 105.047
+        },
+        {
+          "lat": 22.94,
+          "lon": 105.01
+        },
+        {
+          "lat": 22.824,
+          "lon": 104.984
+        }
+      ]
+    },
+    {
+      "mode": "Bus",
+      "vehicleId": "bus-city",
+      "caption": "VIP Sleeper Bus",
+      "duration": 3.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 22.824,
+          "lon": 104.984
+        },
+        {
+          "lat": 22.41,
+          "lon": 104.87
+        },
+        {
+          "lat": 21.82,
+          "lon": 105.22
+        },
+        {
+          "lat": 21.22,
+          "lon": 105.8
+        },
+        {
+          "lat": 21.12,
+          "lon": 106.08
+        },
+        {
+          "lat": 20.94,
+          "lon": 106.36
+        },
+        {
+          "lat": 20.89,
+          "lon": 106.72
+        },
+        {
+          "lat": 20.95,
+          "lon": 107.047
+        }
+      ]
+    },
+    {
+      "mode": "Ship",
+      "vehicleId": "ship-cruise",
+      "caption": "",
+      "duration": 3.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 20.95,
+          "lon": 107.047
+        },
+        {
+          "lat": 20.9,
+          "lon": 107.09
+        },
+        {
+          "lat": 20.83,
+          "lon": 107.14
+        },
+        {
+          "lat": 20.74,
+          "lon": 107.12
+        },
+        {
+          "lat": 20.7,
+          "lon": 107.07
+        },
+        {
+          "lat": 20.726,
+          "lon": 107.05
+        }
+      ]
+    },
+    {
+      "mode": "Ship",
+      "vehicleId": "ship-cruise",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 20.726,
+          "lon": 107.05
+        },
+        {
+          "lat": 20.694,
+          "lon": 107.088
+        },
+        {
+          "lat": 20.73,
+          "lon": 107.16
+        },
+        {
+          "lat": 20.86,
+          "lon": 107.17
+        },
+        {
+          "lat": 20.91,
+          "lon": 107.11
+        },
+        {
+          "lat": 20.95,
+          "lon": 107.047
+        }
+      ]
+    },
+    {
+      "mode": "Car",
+      "vehicleId": "car-van",
+      "caption": "VIP Limousine Van",
+      "duration": 3.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 20.95,
+          "lon": 107.047
+        },
+        {
+          "lat": 20.92,
+          "lon": 106.8
+        },
+        {
+          "lat": 20.84,
+          "lon": 106.68
+        },
+        {
+          "lat": 20.55,
+          "lon": 106.34
+        },
+        {
+          "lat": 20.42,
+          "lon": 106.17
+        },
+        {
+          "lat": 20.25,
+          "lon": 105.974
+        }
+      ]
+    },
+    {
+      "mode": "Car",
+      "vehicleId": "car-van",
+      "caption": "VIP Limousine Van",
+      "duration": 3.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 20.25,
+          "lon": 105.974
+        },
+        {
+          "lat": 20.54,
+          "lon": 105.93
+        },
+        {
+          "lat": 20.97,
+          "lon": 105.85
+        },
+        {
+          "lat": 21.05,
+          "lon": 105.79
+        },
+        {
+          "lat": 21.221,
+          "lon": 105.807
+        }
+      ]
+    },
+    {
+      "mode": "Plane",
+      "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "VJ569",
+      "duration": 3.0
+    },
+    {
+      "mode": "Car",
+      "vehicleId": "car-taxi",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative airport taxi to Huế railway station",
+      "path": [
+        {
+          "lat": 16.401,
+          "lon": 107.703
+        },
+        {
+          "lat": 16.41,
+          "lon": 107.681
+        },
+        {
+          "lat": 16.432,
+          "lon": 107.637
+        },
+        {
+          "lat": 16.456,
+          "lon": 107.602
+        },
+        {
+          "lat": 16.461,
+          "lon": 107.59
+        },
+        {
+          "lat": 16.4563,
+          "lon": 107.5775
+        }
+      ]
+    },
+    {
+      "mode": "Train",
+      "vehicleId": "train-intercity",
+      "caption": "Hải Vân Pass  /  Train",
+      "flightNumber": "HĐ3",
+      "duration": 4.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 16.4563,
+          "lon": 107.5775
+        },
+        {
+          "lat": 16.444,
+          "lon": 107.586
+        },
+        {
+          "lat": 16.418,
+          "lon": 107.627
+        },
+        {
+          "lat": 16.303,
+          "lon": 107.811
+        },
+        {
+          "lat": 16.269,
+          "lon": 107.99
+        },
+        {
+          "lat": 16.228,
+          "lon": 108.079
+        },
+        {
+          "lat": 16.188,
+          "lon": 108.127
+        },
+        {
+          "lat": 16.159,
+          "lon": 108.152
+        },
+        {
+          "lat": 16.14,
+          "lon": 108.133
+        },
+        {
+          "lat": 16.106,
+          "lon": 108.132
+        },
+        {
+          "lat": 16.066,
+          "lon": 108.15
+        },
+        {
+          "lat": 16.067,
+          "lon": 108.21
+        }
+      ]
+    },
+    {
+      "mode": "Car",
+      "vehicleId": "car-taxi",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 16.067,
+          "lon": 108.21
+        },
+        {
+          "lat": 16.05,
+          "lon": 108.245
+        },
+        {
+          "lat": 15.95,
+          "lon": 108.288
+        },
+        {
+          "lat": 15.88,
+          "lon": 108.33
+        }
+      ]
+    },
+    {
+      "mode": "Car",
+      "vehicleId": "car-taxi",
+      "caption": "",
+      "duration": 2.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 15.88,
+          "lon": 108.33
+        },
+        {
+          "lat": 15.95,
+          "lon": 108.288
+        },
+        {
+          "lat": 16.05,
+          "lon": 108.245
+        },
+        {
+          "lat": 16.067,
+          "lon": 108.21
+        }
+      ]
+    },
+    {
+      "mode": "Plane",
+      "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "VJ729",
+      "duration": 3.0
+    },
+    {
+      "mode": "Plane",
+      "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "VJ363",
+      "duration": 2.5
+    },
+    {
+      "mode": "Bus",
+      "vehicleId": "bus-city",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 10.78,
+          "lon": 106.697
+        },
+        {
+          "lat": 10.85,
+          "lon": 106.62
+        },
+        {
+          "lat": 10.97,
+          "lon": 106.49
+        },
+        {
+          "lat": 11.141,
+          "lon": 106.463
+        }
+      ]
+    },
+    {
+      "mode": "Bus",
+      "vehicleId": "bus-city",
+      "caption": "",
+      "duration": 3.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 11.141,
+          "lon": 106.463
+        },
+        {
+          "lat": 10.99,
+          "lon": 106.41
+        },
+        {
+          "lat": 10.84,
+          "lon": 106.47
+        },
+        {
+          "lat": 10.54,
+          "lon": 106.41
+        },
+        {
+          "lat": 10.355,
+          "lon": 106.36
+        }
+      ]
+    },
+    {
+      "mode": "Bus",
+      "vehicleId": "bus-city",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 10.355,
+          "lon": 106.36
+        },
+        {
+          "lat": 10.53,
+          "lon": 106.41
+        },
+        {
+          "lat": 10.69,
+          "lon": 106.58
+        },
+        {
+          "lat": 10.78,
+          "lon": 106.697
+        }
+      ]
+    },
+    {
+      "mode": "Plane",
+      "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "VJ803",
+      "duration": 3.5
+    },
+    {
+      "mode": "Plane",
+      "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "PG307",
+      "duration": 2.5
+    },
+    {
+      "mode": "Car",
+      "vehicleId": "car-van",
+      "caption": "",
+      "duration": 2.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 12.275,
+          "lon": 102.319
+        },
+        {
+          "lat": 12.25,
+          "lon": 102.35
+        },
+        {
+          "lat": 12.21,
+          "lon": 102.34
+        },
+        {
+          "lat": 12.191,
+          "lon": 102.303
+        }
+      ]
+    },
+    {
+      "mode": "Ship",
+      "vehicleId": "ship-ferry",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 12.191,
+          "lon": 102.303
+        },
+        {
+          "lat": 12.17,
+          "lon": 102.29
+        },
+        {
+          "lat": 12.142,
+          "lon": 102.275
+        }
+      ]
+    },
+    {
+      "mode": "Car",
+      "vehicleId": "car-van",
+      "caption": "",
+      "duration": 3.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 12.142,
+          "lon": 102.275
+        },
+        {
+          "lat": 12.131,
+          "lon": 102.265
+        },
+        {
+          "lat": 12.12,
+          "lon": 102.264
+        },
+        {
+          "lat": 12.101,
+          "lon": 102.274
+        },
+        {
+          "lat": 12.076,
+          "lon": 102.28
+        },
+        {
+          "lat": 12.05,
+          "lon": 102.293
+        },
+        {
+          "lat": 12.026,
+          "lon": 102.296
+        },
+        {
+          "lat": 12.003,
+          "lon": 102.297
+        },
+        {
+          "lat": 11.988336,
+          "lon": 102.298261
+        }
+      ]
+    },
+    {
+      "mode": "Car",
+      "vehicleId": "car-van",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 11.988336,
+          "lon": 102.298261
+        },
+        {
+          "lat": 12.003,
+          "lon": 102.297
+        },
+        {
+          "lat": 12.026,
+          "lon": 102.296
+        },
+        {
+          "lat": 12.05,
+          "lon": 102.293
+        },
+        {
+          "lat": 12.076,
+          "lon": 102.28
+        },
+        {
+          "lat": 12.101,
+          "lon": 102.274
+        },
+        {
+          "lat": 12.12,
+          "lon": 102.264
+        },
+        {
+          "lat": 12.131,
+          "lon": 102.265
+        },
+        {
+          "lat": 12.142,
+          "lon": 102.275
+        }
+      ]
+    },
+    {
+      "mode": "Ship",
+      "vehicleId": "ship-ferry",
+      "caption": "",
+      "duration": 2.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 12.142,
+          "lon": 102.275
+        },
+        {
+          "lat": 12.17,
+          "lon": 102.29
+        },
+        {
+          "lat": 12.191,
+          "lon": 102.303
+        }
+      ]
+    },
+    {
+      "mode": "Bus",
+      "vehicleId": "bus-city",
+      "caption": "",
+      "duration": 3.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 12.191,
+          "lon": 102.303
+        },
+        {
+          "lat": 12.36,
+          "lon": 102.38
+        },
+        {
+          "lat": 12.65,
+          "lon": 102.1
+        },
+        {
+          "lat": 12.71,
+          "lon": 101.75
+        },
+        {
+          "lat": 12.77,
+          "lon": 101.28
+        },
+        {
+          "lat": 13.08,
+          "lon": 101.05
+        },
+        {
+          "lat": 13.49,
+          "lon": 101.0
+        },
+        {
+          "lat": 13.68,
+          "lon": 100.84
+        },
+        {
+          "lat": 13.69,
+          "lon": 100.75
+        }
+      ]
+    },
+    {
+      "mode": "Train",
+      "vehicleId": "metro",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 13.69,
+          "lon": 100.75
+        },
+        {
+          "lat": 13.73,
+          "lon": 100.73
+        },
+        {
+          "lat": 13.75,
+          "lon": 100.56
+        },
+        {
+          "lat": 13.73056,
+          "lon": 100.54167
+        }
+      ]
+    },
+    {
+      "mode": "Train",
+      "vehicleId": "metro",
+      "caption": "",
+      "duration": 2.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 13.73056,
+          "lon": 100.54167
+        },
+        {
+          "lat": 13.75,
+          "lon": 100.56
+        },
+        {
+          "lat": 13.73,
+          "lon": 100.73
+        },
+        {
+          "lat": 13.69,
+          "lon": 100.75
+        }
+      ]
+    },
+    {
+      "mode": "Plane",
+      "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "CZ8080",
+      "duration": 4.0
+    },
+    {
+      "mode": "Train",
+      "vehicleId": "train-bullet",
+      "caption": "",
+      "duration": 3.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 23.129,
+          "lon": 113.264
+        },
+        {
+          "lat": 22.99,
+          "lon": 113.27
+        },
+        {
+          "lat": 22.79,
+          "lon": 113.6
+        },
+        {
+          "lat": 22.61,
+          "lon": 114.03
+        },
+        {
+          "lat": 22.52,
+          "lon": 114.06
+        },
+        {
+          "lat": 22.304,
+          "lon": 114.165
+        }
+      ]
+    },
+    {
+      "mode": "Train",
+      "vehicleId": "train-bullet",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 22.304,
+          "lon": 114.165
+        },
+        {
+          "lat": 22.52,
+          "lon": 114.06
+        },
+        {
+          "lat": 22.61,
+          "lon": 114.03
+        },
+        {
+          "lat": 22.79,
+          "lon": 113.6
+        },
+        {
+          "lat": 22.99,
+          "lon": 113.27
+        },
+        {
+          "lat": 23.129,
+          "lon": 113.264
+        }
+      ]
+    },
+    {
+      "mode": "Plane",
+      "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "CZ325",
+      "duration": 6.0
+    },
+    {
+      "mode": "Plane",
+      "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "VA935",
+      "duration": 3.0
+    },
+    {
+      "mode": "Plane",
+      "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "VA466",
+      "duration": 4.5
+    },
+    {
+      "mode": "Bus",
+      "vehicleId": "bus-city",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": -31.96,
+          "lon": 115.856
+        },
+        {
+          "lat": -31.972,
+          "lon": 115.825
+        },
+        {
+          "lat": -31.99,
+          "lon": 115.795
+        },
+        {
+          "lat": -32.018,
+          "lon": 115.772
+        },
+        {
+          "lat": -32.042,
+          "lon": 115.756
+        },
+        {
+          "lat": -32.0547,
+          "lon": 115.742
+        }
+      ]
+    },
+    {
+      "mode": "Ship",
+      "vehicleId": "ship-ferry",
+      "caption": "",
+      "duration": 3.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": -32.0547,
+          "lon": 115.742
+        },
+        {
+          "lat": -32.051,
+          "lon": 115.733
+        },
+        {
+          "lat": -32.046,
+          "lon": 115.716
+        },
+        {
+          "lat": -32.034,
+          "lon": 115.675
+        },
+        {
+          "lat": -32.016,
+          "lon": 115.605
+        },
+        {
+          "lat": -32.002,
+          "lon": 115.562
+        },
+        {
+          "lat": -31.996,
+          "lon": 115.541
+        }
+      ]
+    },
+    {
+      "mode": "Ship",
+      "vehicleId": "ship-ferry",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": -31.996,
+          "lon": 115.541
+        },
+        {
+          "lat": -32.002,
+          "lon": 115.562
+        },
+        {
+          "lat": -32.016,
+          "lon": 115.605
+        },
+        {
+          "lat": -32.034,
+          "lon": 115.675
+        },
+        {
+          "lat": -32.046,
+          "lon": 115.716
+        },
+        {
+          "lat": -32.051,
+          "lon": 115.733
+        },
+        {
+          "lat": -32.0547,
+          "lon": 115.742
+        }
+      ]
+    },
+    {
+      "mode": "Bus",
+      "vehicleId": "bus-city",
+      "caption": "",
+      "duration": 2.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": -32.0547,
+          "lon": 115.742
+        },
+        {
+          "lat": -32.042,
+          "lon": 115.756
+        },
+        {
+          "lat": -32.018,
+          "lon": 115.772
+        },
+        {
+          "lat": -31.99,
+          "lon": 115.795
+        },
+        {
+          "lat": -31.972,
+          "lon": 115.825
+        },
+        {
+          "lat": -31.96,
+          "lon": 115.856
+        }
+      ]
+    },
+    {
+      "mode": "Car",
+      "vehicleId": "car-suv",
+      "caption": "Inland drive",
+      "duration": 4.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": -31.96,
+          "lon": 115.856
+        },
+        {
+          "lat": -31.89,
+          "lon": 116.77
+        },
+        {
+          "lat": -32.33,
+          "lon": 117.87
+        },
+        {
+          "lat": -32.45,
+          "lon": 118.86
+        },
+        {
+          "lat": -32.18,
+          "lon": 121.78
+        },
+        {
+          "lat": -33.1,
+          "lon": 121.64
+        },
+        {
+          "lat": -33.86,
+          "lon": 121.89
+        }
+      ]
+    },
+    {
+      "mode": "Car",
+      "vehicleId": "car-suv",
+      "caption": "Coastal drive",
+      "duration": 5.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": -33.86,
+          "lon": 121.89
+        },
+        {
+          "lat": -33.59,
+          "lon": 120.05
+        },
+        {
+          "lat": -33.94,
+          "lon": 118.89
+        },
+        {
+          "lat": -34.4,
+          "lon": 118.24
+        },
+        {
+          "lat": -35.02,
+          "lon": 117.88
+        },
+        {
+          "lat": -34.96,
+          "lon": 117.35
+        },
+        {
+          "lat": -34.98,
+          "lon": 116.73
+        },
+        {
+          "lat": -34.45,
+          "lon": 116.03
+        },
+        {
+          "lat": -34.32,
+          "lon": 115.16
+        },
+        {
+          "lat": -33.95,
+          "lon": 115.07
+        },
+        {
+          "lat": -33.65,
+          "lon": 115.35
+        },
+        {
+          "lat": -33.33,
+          "lon": 115.65
+        },
+        {
+          "lat": -32.53,
+          "lon": 115.73
+        },
+        {
+          "lat": -31.96,
+          "lon": 115.856
+        }
+      ]
+    },
+    {
+      "mode": "Plane",
+      "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "EK421",
+      "duration": 6.0
+    },
+    {
+      "mode": "Plane",
+      "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "EK45",
+      "duration": 5.0
+    },
+    {
+      "mode": "Train",
+      "vehicleId": "ice",
+      "caption": "",
+      "duration": 3.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 50.05,
+          "lon": 8.57
+        },
+        {
+          "lat": 49.48,
+          "lon": 8.47
+        },
+        {
+          "lat": 49.05,
+          "lon": 8.58
+        },
+        {
+          "lat": 48.96,
+          "lon": 8.91
+        },
+        {
+          "lat": 48.784,
+          "lon": 9.182
+        }
+      ]
+    },
+    {
+      "mode": "Train",
+      "vehicleId": "stadtbahn",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 48.784,
+          "lon": 9.182
+        },
+        {
+          "lat": 48.776,
+          "lon": 9.178
+        },
+        {
+          "lat": 48.766,
+          "lon": 9.18
+        },
+        {
+          "lat": 48.75,
+          "lon": 9.22
+        },
+        {
+          "lat": 48.734,
+          "lon": 9.25
+        },
+        {
+          "lat": 48.72,
+          "lon": 9.27
+        }
+      ],
+      "lineColor": "#FFBE08"
+    }
+  ],
+  "style": {
+    "stayDuration": 1.25,
+    "introDuration": 3,
+    "outroDuration": 3,
+    "followHeading": 0.14,
+    "lineColor": "#1F6FEB",
+    "overviewCenter": {
+      "lat": 1.63,
+      "lon": 120.05
+    },
+    "showDistance": true
+  },
+  "export": {
+    "fileName": "Australia",
+    "fps": 60
+  }
+}

@@ -1,0 +1,9 @@
+# TravelAnim material library for bicycle
+newmtl Bike
+Kd 0.100 0.450 0.850
+newmtl Handle
+Kd 0.120 0.120 0.130
+newmtl Wheel
+Kd 0.120 0.120 0.130
+newmtl Material.003
+Kd 0.120 0.120 0.130

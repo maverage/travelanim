@@ -37,6 +37,7 @@
 ExportedObj/
 .consulo/
 *.csproj
+!Tools/compile-check/*/*.csproj
 *.unityproj
 *.sln
 *.suo
@@ -74,3 +75,7 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# Preview renderer caches (imagery tiles, base atlas)
+/Cache/
+__pycache__/

@@ -1,0 +1,4 @@
+# TravelAnim material library for ship-ferry
+newmtl colormap
+Kd 1 1 1
+map_Kd kenney-watercraft.png

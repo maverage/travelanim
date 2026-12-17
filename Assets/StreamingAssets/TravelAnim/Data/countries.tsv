@@ -1,0 +1,255 @@
+# iso2	iso3	name	continent	capital
+AF	AFG	Afghanistan	AS	Kabul
+AX	ALA	Aland Islands	EU	Mariehamn
+AL	ALB	Albania	EU	Tirana
+DZ	DZA	Algeria	AF	Algiers
+AS	ASM	American Samoa	OC	Pago Pago
+AD	AND	Andorra	EU	Andorra la Vella
+AO	AGO	Angola	AF	Luanda
+AI	AIA	Anguilla	NA	The Valley
+AQ	ATA	Antarctica	AN	
+AG	ATG	Antigua and Barbuda	NA	St. John's
+AR	ARG	Argentina	SA	Buenos Aires
+AM	ARM	Armenia	AS	Yerevan
+AW	ABW	Aruba	NA	Oranjestad
+AU	AUS	Australia	OC	Canberra
+AT	AUT	Austria	EU	Vienna
+AZ	AZE	Azerbaijan	AS	Baku
+BS	BHS	Bahamas	NA	Nassau
+BH	BHR	Bahrain	AS	Manama
+BD	BGD	Bangladesh	AS	Dhaka
+BB	BRB	Barbados	NA	Bridgetown
+BY	BLR	Belarus	EU	Minsk
+BE	BEL	Belgium	EU	Brussels
+BZ	BLZ	Belize	NA	Belmopan
+BJ	BEN	Benin	AF	Porto-Novo
+BM	BMU	Bermuda	NA	Hamilton
+BT	BTN	Bhutan	AS	Thimphu
+BO	BOL	Bolivia	SA	Sucre
+BQ	BES	Bonaire, Saint Eustatius and Saba 	NA	
+BA	BIH	Bosnia and Herzegovina	EU	Sarajevo
+BW	BWA	Botswana	AF	Gaborone
+BV	BVT	Bouvet Island	AN	
+BR	BRA	Brazil	SA	Brasilia
+IO	IOT	British Indian Ocean Territory	AS	Diego Garcia
+VG	VGB	British Virgin Islands	NA	Road Town
+BN	BRN	Brunei	AS	Bandar Seri Begawan
+BG	BGR	Bulgaria	EU	Sofia
+BF	BFA	Burkina Faso	AF	Ouagadougou
+BI	BDI	Burundi	AF	Gitega
+CV	CPV	Cabo Verde	AF	Praia
+KH	KHM	Cambodia	AS	Phnom Penh
+CM	CMR	Cameroon	AF	Yaounde
+CA	CAN	Canada	NA	Ottawa
+KY	CYM	Cayman Islands	NA	George Town
+CF	CAF	Central African Republic	AF	Bangui
+TD	TCD	Chad	AF	N'Djamena
+CL	CHL	Chile	SA	Santiago
+CN	CHN	China	AS	Beijing
+CX	CXR	Christmas Island	OC	Flying Fish Cove
+CC	CCK	Cocos Islands	AS	West Island
+CO	COL	Colombia	SA	Bogota
+KM	COM	Comoros	AF	Moroni
+CK	COK	Cook Islands	OC	Avarua
+CR	CRI	Costa Rica	NA	San Jose
+HR	HRV	Croatia	EU	Zagreb
+CU	CUB	Cuba	NA	Havana
+CW	CUW	Curacao	NA	Willemstad
+CY	CYP	Cyprus	EU	Nicosia
+CZ	CZE	Czechia	EU	Prague
+CI	CIV	Côte d'Ivoire	AF	Yamoussoukro
+CD	COD	DR Congo	AF	Kinshasa
+DK	DNK	Denmark	EU	Copenhagen
+DJ	DJI	Djibouti	AF	Djibouti
+DM	DMA	Dominica	NA	Roseau
+DO	DOM	Dominican Republic	NA	Santo Domingo
+EC	ECU	Ecuador	SA	Quito
+EG	EGY	Egypt	AF	Cairo
+SV	SLV	El Salvador	NA	San Salvador
+GQ	GNQ	Equatorial Guinea	AF	Ciudad de la Paz
+ER	ERI	Eritrea	AF	Asmara
+EE	EST	Estonia	EU	Tallinn
+SZ	SWZ	Eswatini	AF	Mbabane
+ET	ETH	Ethiopia	AF	Addis Ababa
+FK	FLK	Falkland Islands	SA	Stanley
+FO	FRO	Faroe Islands	EU	Torshavn
+FJ	FJI	Fiji	OC	Suva
+FI	FIN	Finland	EU	Helsinki
+FR	FRA	France	EU	Paris
+GF	GUF	French Guiana	SA	Cayenne
+PF	PYF	French Polynesia	OC	Papeete
+TF	ATF	French Southern Territories	AN	Port-aux-Francais
+GA	GAB	Gabon	AF	Libreville
+GM	GMB	Gambia	AF	Banjul
+GE	GEO	Georgia	AS	Tbilisi
+DE	DEU	Germany	EU	Berlin
+GH	GHA	Ghana	AF	Accra
+GI	GIB	Gibraltar	EU	Gibraltar
+GR	GRC	Greece	EU	Athens
+GL	GRL	Greenland	NA	Nuuk
+GD	GRD	Grenada	NA	St. George's
+GP	GLP	Guadeloupe	NA	Basse-Terre
+GU	GUM	Guam	OC	Hagatna
+GT	GTM	Guatemala	NA	Guatemala City
+GG	GGY	Guernsey	EU	St Peter Port
+GN	GIN	Guinea	AF	Conakry
+GW	GNB	Guinea-Bissau	AF	Bissau
+GY	GUY	Guyana	SA	Georgetown
+HT	HTI	Haiti	NA	Port-au-Prince
+HM	HMD	Heard Island and McDonald Islands	AN	
+HN	HND	Honduras	NA	Tegucigalpa
+HK	HKG	Hong Kong	AS	Hong Kong
+HU	HUN	Hungary	EU	Budapest
+IS	ISL	Iceland	EU	Reykjavik
+IN	IND	India	AS	New Delhi
+ID	IDN	Indonesia	AS	Jakarta
+IR	IRN	Iran	AS	Tehran
+IQ	IRQ	Iraq	AS	Baghdad
+IE	IRL	Ireland	EU	Dublin
+IM	IMN	Isle of Man	EU	Douglas
+IL	ISR	Israel	AS	Jerusalem
+IT	ITA	Italy	EU	Rome
+JM	JAM	Jamaica	NA	Kingston
+JP	JPN	Japan	AS	Tokyo
+JE	JEY	Jersey	EU	Saint Helier
+JO	JOR	Jordan	AS	Amman
+KZ	KAZ	Kazakhstan	AS	Nur-Sultan
+KE	KEN	Kenya	AF	Nairobi
+KI	KIR	Kiribati	OC	Tarawa
+XK	XKX	Kosovo	EU	Pristina
+KW	KWT	Kuwait	AS	Kuwait City
+KG	KGZ	Kyrgyzstan	AS	Bishkek
+LA	LAO	Laos	AS	Vientiane
+LV	LVA	Latvia	EU	Riga
+LB	LBN	Lebanon	AS	Beirut
+LS	LSO	Lesotho	AF	Maseru
+LR	LBR	Liberia	AF	Monrovia
+LY	LBY	Libya	AF	Tripoli
+LI	LIE	Liechtenstein	EU	Vaduz
+LT	LTU	Lithuania	EU	Vilnius
+LU	LUX	Luxembourg	EU	Luxembourg
+MO	MAC	Macao	AS	Macao
+MG	MDG	Madagascar	AF	Antananarivo
+MW	MWI	Malawi	AF	Lilongwe
+MY	MYS	Malaysia	AS	Kuala Lumpur
+MV	MDV	Maldives	AS	Male
+ML	MLI	Mali	AF	Bamako
+MT	MLT	Malta	EU	Valletta
+MH	MHL	Marshall Islands	OC	Majuro
+MQ	MTQ	Martinique	NA	Fort-de-France
+MR	MRT	Mauritania	AF	Nouakchott
+MU	MUS	Mauritius	AF	Port Louis
+YT	MYT	Mayotte	AF	Mamoudzou
+MX	MEX	Mexico	NA	Mexico City
+FM	FSM	Micronesia	OC	Palikir
+MD	MDA	Moldova	EU	Chisinau
+MC	MCO	Monaco	EU	Monaco
+MN	MNG	Mongolia	AS	Ulaanbaatar
+ME	MNE	Montenegro	EU	Podgorica
+MS	MSR	Montserrat	NA	Plymouth
+MA	MAR	Morocco	AF	Rabat
+MZ	MOZ	Mozambique	AF	Maputo
+MM	MMR	Myanmar	AS	Nay Pyi Taw
+NA	NAM	Namibia	AF	Windhoek
+NR	NRU	Nauru	OC	Yaren
+NP	NPL	Nepal	AS	Kathmandu
+AN	ANT	Netherlands Antilles	NA	Willemstad
+NC	NCL	New Caledonia	OC	Noumea
+NZ	NZL	New Zealand	OC	Wellington
+NI	NIC	Nicaragua	NA	Managua
+NE	NER	Niger	AF	Niamey
+NG	NGA	Nigeria	AF	Abuja
+NU	NIU	Niue	OC	Alofi
+NF	NFK	Norfolk Island	OC	Kingston
+KP	PRK	North Korea	AS	Pyongyang
+MK	MKD	North Macedonia	EU	Skopje
+MP	MNP	Northern Mariana Islands	OC	Saipan
+NO	NOR	Norway	EU	Oslo
+OM	OMN	Oman	AS	Muscat
+PK	PAK	Pakistan	AS	Islamabad
+PW	PLW	Palau	OC	Melekeok
+PS	PSE	Palestine	AS	East Jerusalem
+PA	PAN	Panama	NA	Panama City
+PG	PNG	Papua New Guinea	OC	Port Moresby
+XP		Paracel Islands (disputed)	AS	
+PY	PRY	Paraguay	SA	Asuncion
+PE	PER	Peru	SA	Lima
+PH	PHL	Philippines	AS	Manila
+PN	PCN	Pitcairn	OC	Adamstown
+PL	POL	Poland	EU	Warsaw
+PT	PRT	Portugal	EU	Lisbon
+PR	PRI	Puerto Rico	NA	San Juan
+QA	QAT	Qatar	AS	Doha
+CG	COG	Republic of the Congo	AF	Brazzaville
+RE	REU	Reunion	AF	Saint-Denis
+RO	ROU	Romania	EU	Bucharest
+RU	RUS	Russia	EU	Moscow
+RW	RWA	Rwanda	AF	Kigali
+BL	BLM	Saint Barthelemy	NA	Gustavia
+SH	SHN	Saint Helena	AF	Jamestown
+KN	KNA	Saint Kitts and Nevis	NA	Basseterre
+LC	LCA	Saint Lucia	NA	Castries
+MF	MAF	Saint Martin	NA	Marigot
+PM	SPM	Saint Pierre and Miquelon	NA	Saint-Pierre
+VC	VCT	Saint Vincent and the Grenadines	NA	Kingstown
+WS	WSM	Samoa	OC	Apia
+SM	SMR	San Marino	EU	San Marino
+ST	STP	Sao Tome and Principe	AF	Sao Tome
+SA	SAU	Saudi Arabia	AS	Riyadh
+SN	SEN	Senegal	AF	Dakar
+RS	SRB	Serbia	EU	Belgrade
+CS	SCG	Serbia and Montenegro	EU	Belgrade
+SC	SYC	Seychelles	AF	Victoria
+SL	SLE	Sierra Leone	AF	Freetown
+SG	SGP	Singapore	AS	Singapore
+SX	SXM	Sint Maarten	NA	Philipsburg
+SK	SVK	Slovakia	EU	Bratislava
+SI	SVN	Slovenia	EU	Ljubljana
+SB	SLB	Solomon Islands	OC	Honiara
+SO	SOM	Somalia	AF	Mogadishu
+ZA	ZAF	South Africa	AF	Pretoria
+GS	SGS	South Georgia and the South Sandwich Islands	AN	Grytviken
+KR	KOR	South Korea	AS	Seoul
+SS	SSD	South Sudan	AF	Juba
+ES	ESP	Spain	EU	Madrid
+LK	LKA	Sri Lanka	AS	Colombo
+SD	SDN	Sudan	AF	Khartoum
+SR	SUR	Suriname	SA	Paramaribo
+SJ	SJM	Svalbard and Jan Mayen	EU	Longyearbyen
+SE	SWE	Sweden	EU	Stockholm
+CH	CHE	Switzerland	EU	Bern
+SY	SYR	Syria	AS	Damascus
+TW	TWN	Taiwan	AS	Taipei
+TJ	TJK	Tajikistan	AS	Dushanbe
+TZ	TZA	Tanzania	AF	Dodoma
+TH	THA	Thailand	AS	Bangkok
+NL	NLD	The Netherlands	EU	Amsterdam
+TL	TLS	Timor Leste	OC	Dili
+TG	TGO	Togo	AF	Lome
+TK	TKL	Tokelau	OC	
+TO	TON	Tonga	OC	Nuku'alofa
+TT	TTO	Trinidad and Tobago	NA	Port of Spain
+TN	TUN	Tunisia	AF	Tunis
+TR	TUR	Turkey	AS	Ankara
+TM	TKM	Turkmenistan	AS	Ashgabat
+TC	TCA	Turks and Caicos Islands	NA	Cockburn Town
+TV	TUV	Tuvalu	OC	Funafuti
+VI	VIR	U.S. Virgin Islands	NA	Charlotte Amalie
+UG	UGA	Uganda	AF	Kampala
+UA	UKR	Ukraine	EU	Kyiv
+AE	ARE	United Arab Emirates	AS	Abu Dhabi
+GB	GBR	United Kingdom	EU	London
+US	USA	United States	NA	Washington
+UM	UMI	United States Minor Outlying Islands	OC	
+ZZ		Unknown or unassigned country	AF	
+UY	URY	Uruguay	SA	Montevideo
+UZ	UZB	Uzbekistan	AS	Tashkent
+VU	VUT	Vanuatu	OC	Port Vila
+VA	VAT	Vatican City	EU	Vatican City
+VE	VEN	Venezuela	SA	Caracas
+VN	VNM	Vietnam	AS	Hanoi
+WF	WLF	Wallis and Futuna	OC	Mata Utu
+EH	ESH	Western Sahara	AF	El-Aaiun
+YE	YEM	Yemen	AS	Sanaa
+ZM	ZMB	Zambia	AF	Lusaka
+ZW	ZWE	Zimbabwe	AF	Harare
