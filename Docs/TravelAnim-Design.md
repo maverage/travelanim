@@ -238,7 +238,11 @@ Gotchas:
   blend into the first frame, so the loop no longer shows a double image. Preview chunks sit on a fixed 10 s grid in one shared
   cache (`Cache/preview/chunks`, keyed by the content they depend on: code, settings and the legs up to the one shown), so a
   render reuses chunks of the other sample's common opening (first 140 s at full size) and of earlier renders; the cache is pruned
-  after 7 days unused or above 8 GiB. Not yet in Unity.
+  after 7 days unused or above 8 GiB. Each chunk has a metadata file `KEY.json` (format, frames, fps, sizes, scale, encoder
+  settings, sha256 of render.py/tiles.py/vehicles.json/airports.tsv, and the part of the project JSON it depends on); a chunk is
+  reused only when that file equals what the frames depend on now, and `--plan` lists reuse/render per chunk without
+  rendering. Checked: after changing the caption of Australia's leg 49, 20 of 26 preview chunks are reused and only 200 s to the
+  end would be rendered again. Not yet in Unity.
 - [x] 2026-12-16 (owner request): samples stop at the Lũng Cú flag tower between Đồng Văn and Yên Minh; vehicle
   `recolor` palette repaints (white ICE, red S-Bahn) in Unity's VehicleLibrary and the preview; in the preview outro the zoom
   leads and the straight turn to the overview starts slowly, keeping the flight paths in view; route lines are hidden only where the globe blocks

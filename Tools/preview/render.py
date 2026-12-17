@@ -899,24 +899,38 @@ def plan_tiles(P, frames, fps, chunks):
     return keys
 
 
-def chunk_key(P, a, b, fps, code):
-    """Content key of the frames a..b-1, so projects that share their opening
-    legs (or an earlier render of the same project) reuse each other's chunks.
+CHUNK_FORMAT = 'travelanim-chunk 1'
+ENCODER = ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p']
+
+
+def chunk_meta(P, a, b, fps, code):
+    """What the frames a..b-1 depend on. Stored next to the chunk (KEY.json) and
+    hashed into its name KEY, so any render (of this project, a later version of
+    it, or another project sharing the opening legs) can check that a cached
+    chunk still fits before reusing it.
 
     Before the outro a frame only depends on the legs up to the one shown
     (trails), the next stops (cards, titles) and a few style values; 2 s of
     margin covers the steadied imagery weight. Chunks that reach the outro
-    depend on the whole project."""
+    depend on the whole project, so an edit near the end re-renders only the
+    chunks from the edited leg on."""
     t1 = b / fps + 2
     if t1 < P.end - 1:
         i = journey_state(P, t1)['i']
         style = P.json.get('style') or {}
-        part = dict(legs=P.json['legs'][:i + 2], stops=P.json['stops'][:i + 3],
-                    style={k: style.get(k) for k in ('lineColor', 'showDistance')})
+        scope = 'legs 1-%d, stops 1-%d, style.lineColor/showDistance' % (i + 2, i + 3)
+        project = dict(legs=P.json['legs'][:i + 2], stops=P.json['stops'][:i + 3],
+                       style={k: style.get(k) for k in ('lineColor', 'showDistance')})
     else:
-        part = dict(project=P.json)
-    blob = json.dumps(dict(part=part, a=a, b=b, fps=fps, sizes=SIZES, scale=S), sort_keys=True, ensure_ascii=False)
-    return hashlib.sha256(code + blob.encode()).hexdigest()[:32]
+        scope = 'whole project (reaches the outro)'
+        project = P.json
+    return dict(format=CHUNK_FORMAT, frames=[a, b], seconds=[round(a / fps, 3), round(b / fps, 3)],
+                render=dict(fps=fps, sizes=list(SIZES), scale=S, encoder=ENCODER), code=code,
+                depends_on=scope, project=project)
+
+
+def chunk_key(meta):
+    return hashlib.sha256(json.dumps(meta, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:32]
 
 
 def prune_chunks(folder, keep_days=7, max_bytes=8 << 30):
@@ -930,14 +944,20 @@ def prune_chunks(folder, keep_days=7, max_bytes=8 << 30):
         if time.time() - p.stat().st_mtime > keep_days * 86400 or total > max_bytes:
             total -= p.stat().st_size
             p.unlink(missing_ok=True)
+    for p in folder.glob('*.mp4'):  # chunks without metadata can never be reused
+        if not (folder / (p.name.split('-')[0] + '.json')).exists() and time.time() - p.stat().st_mtime > 86400:
+            p.unlink(missing_ok=True)
+    for meta in folder.glob('*.json'):  # metadata of chunks that are gone
+        if not any(folder.glob(meta.stem + '-*.mp4')):
+            meta.unlink(missing_ok=True)
 
 
 def worker(job):
-    a, b, fps, folder, key = job
+    a, b, fps, folder, key, meta = job
     r = Renderer(STATE['P'], STATE['base'], STATE['distance'], STATE['cache'])
     writers = [subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', size,
-                                 '-r', str(fps), '-i', '-', '-c:v', 'libx264', '-threads', '2', '-preset', 'veryfast',
-                                 '-crf', '18', '-pix_fmt', 'yuv420p', '-f', 'mp4',
+                                 '-r', str(fps), '-i', '-', *ENCODER, '-threads', '2',
+                                 '-metadata', 'comment=%s %s (see %s.json)' % (CHUNK_FORMAT, key, key), '-f', 'mp4',
                                  os.path.join(folder, '%s-%s.mp4.part' % (key, size))],
                                 stdin=subprocess.PIPE) for size in SIZES]
     t0 = time.time()
@@ -953,6 +973,10 @@ def worker(job):
     for size in SIZES:  # a segment only counts once it is complete
         part = os.path.join(folder, '%s-%s.mp4' % (key, size))
         os.replace(part + '.part', part)
+    # Written last: a chunk counts as finished only with matching metadata.
+    with open(os.path.join(folder, key + '.json.part'), 'w', encoding='utf8') as out:
+        json.dump(meta, out, indent=1, ensure_ascii=False)
+    os.replace(os.path.join(folder, key + '.json.part'), os.path.join(folder, key + '.json'))
     return a, b
 
 
@@ -966,6 +990,8 @@ def main():
     ap.add_argument('--start', type=float, default=0)
     ap.add_argument('--end', type=float)
     ap.add_argument('--offline', action='store_true', help='fail instead of downloading missing tiles')
+    ap.add_argument('--plan', action='store_true',
+                    help='only report which chunks can be reused from the cache and which would be rendered')
     ap.add_argument('--resume', action='store_true',
                     help='accepted for compatibility: finished chunks are always reused when they match')
     ap.add_argument('--chunk', type=float, default=10, help='longest chunk in seconds (default 10)')
@@ -1013,15 +1039,30 @@ def main():
         folder = CACHE / 'preview' / 'chunks'
         folder.mkdir(parents=True, exist_ok=True)
         prune_chunks(folder)
-        code = b''.join(Path(x).read_bytes() for x in (__file__, tiles.__file__, ROOT / 'Vehicles/vehicles.json',
-                                                        ROOT / 'Data/airports.tsv'))
-        names = {(a, b): chunk_key(P, a, b, fps, code) for a, b in chunks}
+        code = {Path(x).name: hashlib.sha256(Path(x).read_bytes()).hexdigest()
+                for x in (__file__, tiles.__file__, ROOT / 'Vehicles/vehicles.json', ROOT / 'Data/airports.tsv')}
+        metas = {(a, b): chunk_meta(P, a, b, fps, code) for a, b in chunks}
+        names = {c: chunk_key(m) for c, m in metas.items()}
 
         def finished(a, b):
-            return all((folder / ('%s-%s.mp4' % (names[a, b], size))).exists() for size in SIZES)
+            # The stored metadata must equal what these frames depend on now.
+            meta = folder / (names[a, b] + '.json')
+            try:
+                stored = json.loads(meta.read_text(encoding='utf8'))
+            except (OSError, ValueError):
+                return False
+            return stored == json.loads(json.dumps(metas[a, b])) and all(
+                (folder / ('%s-%s.mp4' % (names[a, b], size))).exists() for size in SIZES)
 
         done = sum(finished(a, b) for a, b in chunks)
         print('  reusing %d of %d chunks from earlier renders' % (done, len(chunks)), flush=True)
+        for a, b in chunks:
+            if args.plan or not finished(a, b):
+                print('    %-6s %7.2f-%7.2fs  %s  depends on %s' % (
+                    'reuse' if finished(a, b) else 'render', a / fps, b / fps, names[a, b], metas[a, b]['depends_on']),
+                    flush=True)
+        if args.plan:
+            continue
         STATE.update(P=P, base=base, distance=distance, cache=cache)
         # A worker that dies (e.g. killed for memory) breaks the pool instead of
         # hanging it; the missing chunks are then rendered again, up to 3 times.
@@ -1033,7 +1074,7 @@ def main():
                 print('  retrying %d chunk(s) after a worker failure' % len(todo), flush=True)
             try:
                 with ProcessPoolExecutor(args.jobs, mp_context=get_context('fork')) as pool:
-                    jobs = [pool.submit(worker, (a, b, fps, str(folder), names[a, b])) for a, b in todo]
+                    jobs = [pool.submit(worker, (a, b, fps, str(folder), names[a, b], metas[a, b])) for a, b in todo]
                     for job in as_completed(jobs):
                         a, b = job.result()
                         done += 1
