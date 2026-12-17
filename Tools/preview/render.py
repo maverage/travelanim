@@ -476,16 +476,26 @@ def raw_weight(P, t):
     return cache[t]
 
 
+def eroded_weight(P, n):
+    """Lowest raw weight within STEADY_HOLD grid steps of grid point n (cached)."""
+    cache = P.__dict__.setdefault('eroded_weights', {})
+    if n not in cache:
+        cache[n] = min(raw_weight(P, j * STEADY_STEP) for j in range(n - STEADY_HOLD, n + STEADY_HOLD + 1))
+    return cache[n]
+
+
 def steady_weight(P, t):
     """Imagery weight that ignores short bursts.
 
     During flights and fast zooms a view can ask for imagery for a second
     before the ground is out of view again, which flashes the imagery colours.
-    The weight is the lowest one asked for within 1.5 s either side, sampled
-    on a fixed grid (so parallel chunks agree) and interpolated between."""
+    A morphological opening on a fixed grid (so parallel chunks agree) removes
+    bursts shorter than 2 x 1.5 s: the lowest weight within 1.5 s either side,
+    then the highest of those within 1.5 s either side. Longer stretches keep
+    their full weight up to their edges, so the imagery stays sharp until a
+    take-off zoom starts and is back as soon as a landing zoom ends."""
     k = math.floor(t / STEADY_STEP)
-    e = [min(raw_weight(P, j * STEADY_STEP) for j in range(n - STEADY_HOLD, n + STEADY_HOLD + 1))
-         for n in (k, k + 1)]
+    e = [max(eroded_weight(P, j) for j in range(n - STEADY_HOLD, n + STEADY_HOLD + 1)) for n in (k, k + 1)]
     x = t / STEADY_STEP - k
     return e[0] * (1 - x) + e[1] * x
 
@@ -903,7 +913,7 @@ def plan_tiles(P, frames, fps, chunks):
     return keys
 
 
-CHUNK_FORMAT = 'travelanim-chunk 1'
+CHUNK_FORMAT = 'travelanim-chunk 2'
 ENCODER = ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p']
 
 
@@ -914,11 +924,11 @@ def chunk_meta(P, a, b, fps, code):
     chunk still fits before reusing it.
 
     Before the outro a frame only depends on the legs up to the one shown
-    (trails), the next stops (cards, titles) and a few style values; 2 s of
-    margin covers the steadied imagery weight. Chunks that reach the outro
+    (trails), the next stops (cards, titles) and a few style values; 3.5 s of
+    margin covers the steadied imagery weight (it looks 3 s ahead). Chunks that reach the outro
     depend on the whole project, so an edit near the end re-renders only the
     chunks from the edited leg on."""
-    t1 = b / fps + 2
+    t1 = b / fps + 3.5
     if t1 < P.end - 1:
         i = journey_state(P, t1)['i']
         style = P.json.get('style') or {}

@@ -240,6 +240,10 @@ Gotchas:
   Preview imagery: offshore, bright or textured pixels count as island evidence only where their surroundings are not bluish
   (G ≥ B), so the grey-blue sea with sun glint and cloud specks off northern Taiwan becomes ocean; Rottnest, Garden Island and
   the Ha Long Bay karsts stay. This changes render.py, so all cached chunks are rendered again on the next run.
+  Imagery weight: the burst filter is now a morphological opening (lowest weight within 1.5 s either side, then the highest of
+  those within 1.5 s either side) instead of the plain 1.5 s minimum, so close-ups stay sharp right up to a take-off zoom and are
+  sharp again as soon as a landing zoom ends (STR take-off and TPE landing were on the coarse base map before). Bursts under 3 s
+  are still suppressed. Chunk metadata format 2: the dependency margin is 3.5 s, as the filter looks 3 s ahead.
 - [x] 2026-12-17 (owner request): EK394 lands at Hanoi Airport (HAN); a bus runs to Hanoi Old Town, where the VIP Sleeper Bus to
   Hà Giang starts. Australia: in Perth a bus goes to Fremantle Port (Rottnest ferry terminal), the ferry goes to Rottnest Island and
   back, then a bus returns to Perth. Both samples export at 60 fps (`export.fps`, also the preview renderer's default) and render
