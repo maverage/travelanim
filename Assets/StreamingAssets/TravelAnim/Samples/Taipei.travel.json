@@ -1,0 +1,600 @@
+{
+  "title": "Reutlingen via Taipei - Australia",
+  "stops": [
+    {
+      "name": "Reutlingen",
+      "country": "Germany",
+      "countryCode": "DE",
+      "lat": 48.4914,
+      "lon": 9.2043
+    },
+    {
+      "name": "Stuttgart Airport",
+      "country": "Germany",
+      "countryCode": "DE",
+      "lat": 48.69,
+      "lon": 9.222,
+      "kind": "Airport",
+      "code": "STR",
+      "labelTitle": "Stuttgart · STR"
+    },
+    {
+      "name": "Istanbul Airport",
+      "country": "Türkiye",
+      "countryCode": "TR",
+      "lat": 41.2753,
+      "lon": 28.7519,
+      "kind": "Airport",
+      "code": "IST",
+      "labelTitle": "Istanbul · IST"
+    },
+    {
+      "name": "Taipei Taoyuan Airport",
+      "country": "Taiwan",
+      "countryCode": "TW",
+      "lat": 25.0777,
+      "lon": 121.2328,
+      "kind": "Airport",
+      "code": "TPE",
+      "labelTitle": "Taipei · TPE"
+    },
+    {
+      "name": "Taipei Main Station",
+      "country": "Taiwan",
+      "countryCode": "TW",
+      "lat": 25.0478,
+      "lon": 121.517,
+      "labelTitle": "Taipei",
+      "labelSubtitle": "City centre",
+      "stayDuration": 2
+    },
+    {
+      "name": "Taipei Taoyuan Airport",
+      "country": "Taiwan",
+      "countryCode": "TW",
+      "lat": 25.0777,
+      "lon": 121.2328,
+      "kind": "Airport",
+      "code": "TPE",
+      "labelTitle": "Taipei · TPE"
+    },
+    {
+      "name": "Singapore Changi",
+      "country": "Singapore",
+      "countryCode": "SG",
+      "lat": 1.3644,
+      "lon": 103.9915,
+      "kind": "Airport",
+      "code": "SIN",
+      "labelTitle": "Singapore · SIN"
+    },
+    {
+      "name": "Perth Airport",
+      "country": "Australia",
+      "countryCode": "AU",
+      "lat": -31.9403,
+      "lon": 115.9669,
+      "kind": "Airport",
+      "code": "PER",
+      "labelTitle": "Perth · PER"
+    },
+    {
+      "name": "Fremantle Port",
+      "country": "Australia",
+      "countryCode": "AU",
+      "lat": -32.0547,
+      "lon": 115.742,
+      "labelSubtitle": "Rottnest ferry terminal"
+    },
+    {
+      "name": "Rottnest Island",
+      "country": "Australia",
+      "countryCode": "AU",
+      "lat": -31.996,
+      "lon": 115.541
+    },
+    {
+      "name": "Fremantle Port",
+      "country": "Australia",
+      "countryCode": "AU",
+      "lat": -32.0547,
+      "lon": 115.742,
+      "labelSubtitle": "Rottnest ferry terminal"
+    },
+    {
+      "name": "Perth",
+      "country": "Australia",
+      "countryCode": "AU",
+      "lat": -31.96,
+      "lon": 115.856
+    },
+    {
+      "name": "Esperance",
+      "country": "Australia",
+      "countryCode": "AU",
+      "lat": -33.86,
+      "lon": 121.89
+    },
+    {
+      "name": "Perth Airport",
+      "country": "Australia",
+      "countryCode": "AU",
+      "lat": -31.9403,
+      "lon": 115.9669,
+      "kind": "Airport",
+      "code": "PER",
+      "labelTitle": "Perth · PER"
+    },
+    {
+      "name": "Doha Hamad",
+      "country": "Qatar",
+      "countryCode": "QA",
+      "lat": 25.2731,
+      "lon": 51.608,
+      "kind": "Airport",
+      "code": "DOH",
+      "labelTitle": "Doha · DOH"
+    },
+    {
+      "name": "Frankfurt Airport",
+      "country": "Germany",
+      "countryCode": "DE",
+      "lat": 50.05,
+      "lon": 8.57,
+      "kind": "Airport",
+      "code": "FRA",
+      "labelTitle": "Frankfurt · FRA"
+    },
+    {
+      "name": "Reutlingen",
+      "country": "Germany",
+      "countryCode": "DE",
+      "lat": 48.4914,
+      "lon": 9.2043
+    }
+  ],
+  "legs": [
+    {
+      "mode": "Car",
+      "vehicleId": "car-suv",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 48.4914,
+          "lon": 9.2043
+        },
+        {
+          "lat": 48.545,
+          "lon": 9.185
+        },
+        {
+          "lat": 48.62,
+          "lon": 9.21
+        },
+        {
+          "lat": 48.69,
+          "lon": 9.222
+        }
+      ]
+    },
+    {
+      "mode": "Plane",
+      "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "TK1706",
+      "duration": 4.0
+    },
+    {
+      "mode": "Plane",
+      "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "TK24",
+      "duration": 6.0
+    },
+    {
+      "mode": "Train",
+      "vehicleId": "metro",
+      "caption": "Airport MRT",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 25.0777,
+          "lon": 121.2328
+        },
+        {
+          "lat": 25.059,
+          "lon": 121.295
+        },
+        {
+          "lat": 25.071,
+          "lon": 121.364
+        },
+        {
+          "lat": 25.06,
+          "lon": 121.417
+        },
+        {
+          "lat": 25.063,
+          "lon": 121.485
+        },
+        {
+          "lat": 25.0478,
+          "lon": 121.517
+        }
+      ]
+    },
+    {
+      "mode": "Train",
+      "vehicleId": "metro",
+      "caption": "Airport MRT",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 25.0478,
+          "lon": 121.517
+        },
+        {
+          "lat": 25.063,
+          "lon": 121.485
+        },
+        {
+          "lat": 25.06,
+          "lon": 121.417
+        },
+        {
+          "lat": 25.071,
+          "lon": 121.364
+        },
+        {
+          "lat": 25.059,
+          "lon": 121.295
+        },
+        {
+          "lat": 25.0777,
+          "lon": 121.2328
+        }
+      ]
+    },
+    {
+      "mode": "Plane",
+      "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "TR873",
+      "duration": 4.5
+    },
+    {
+      "mode": "Plane",
+      "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "TR52",
+      "duration": 5.0
+    },
+    {
+      "mode": "Bus",
+      "vehicleId": "bus-city",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": -31.9403,
+          "lon": 115.9669
+        },
+        {
+          "lat": -31.96,
+          "lon": 115.856
+        },
+        {
+          "lat": -31.972,
+          "lon": 115.825
+        },
+        {
+          "lat": -31.99,
+          "lon": 115.795
+        },
+        {
+          "lat": -32.018,
+          "lon": 115.772
+        },
+        {
+          "lat": -32.042,
+          "lon": 115.756
+        },
+        {
+          "lat": -32.0547,
+          "lon": 115.742
+        }
+      ]
+    },
+    {
+      "mode": "Ship",
+      "vehicleId": "ship-ferry",
+      "caption": "",
+      "duration": 3.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": -32.0547,
+          "lon": 115.742
+        },
+        {
+          "lat": -32.051,
+          "lon": 115.733
+        },
+        {
+          "lat": -32.046,
+          "lon": 115.716
+        },
+        {
+          "lat": -32.034,
+          "lon": 115.675
+        },
+        {
+          "lat": -32.016,
+          "lon": 115.605
+        },
+        {
+          "lat": -32.002,
+          "lon": 115.562
+        },
+        {
+          "lat": -31.996,
+          "lon": 115.541
+        }
+      ]
+    },
+    {
+      "mode": "Ship",
+      "vehicleId": "ship-ferry",
+      "caption": "",
+      "duration": 2.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": -31.996,
+          "lon": 115.541
+        },
+        {
+          "lat": -32.002,
+          "lon": 115.562
+        },
+        {
+          "lat": -32.016,
+          "lon": 115.605
+        },
+        {
+          "lat": -32.034,
+          "lon": 115.675
+        },
+        {
+          "lat": -32.046,
+          "lon": 115.716
+        },
+        {
+          "lat": -32.051,
+          "lon": 115.733
+        },
+        {
+          "lat": -32.0547,
+          "lon": 115.742
+        }
+      ]
+    },
+    {
+      "mode": "Bus",
+      "vehicleId": "bus-city",
+      "caption": "",
+      "duration": 2.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": -32.0547,
+          "lon": 115.742
+        },
+        {
+          "lat": -32.042,
+          "lon": 115.756
+        },
+        {
+          "lat": -32.018,
+          "lon": 115.772
+        },
+        {
+          "lat": -31.99,
+          "lon": 115.795
+        },
+        {
+          "lat": -31.972,
+          "lon": 115.825
+        },
+        {
+          "lat": -31.96,
+          "lon": 115.856
+        }
+      ]
+    },
+    {
+      "mode": "Car",
+      "vehicleId": "car-suv",
+      "caption": "Inland drive",
+      "duration": 4.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": -31.96,
+          "lon": 115.856
+        },
+        {
+          "lat": -31.89,
+          "lon": 116.77
+        },
+        {
+          "lat": -32.33,
+          "lon": 117.87
+        },
+        {
+          "lat": -32.45,
+          "lon": 118.86
+        },
+        {
+          "lat": -32.18,
+          "lon": 121.78
+        },
+        {
+          "lat": -33.1,
+          "lon": 121.64
+        },
+        {
+          "lat": -33.86,
+          "lon": 121.89
+        }
+      ]
+    },
+    {
+      "mode": "Car",
+      "vehicleId": "car-suv",
+      "caption": "Coastal drive",
+      "duration": 5.0,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": -33.86,
+          "lon": 121.89
+        },
+        {
+          "lat": -33.59,
+          "lon": 120.05
+        },
+        {
+          "lat": -33.94,
+          "lon": 118.89
+        },
+        {
+          "lat": -34.4,
+          "lon": 118.24
+        },
+        {
+          "lat": -35.02,
+          "lon": 117.88
+        },
+        {
+          "lat": -34.96,
+          "lon": 117.35
+        },
+        {
+          "lat": -34.98,
+          "lon": 116.73
+        },
+        {
+          "lat": -34.45,
+          "lon": 116.03
+        },
+        {
+          "lat": -34.32,
+          "lon": 115.16
+        },
+        {
+          "lat": -33.95,
+          "lon": 115.07
+        },
+        {
+          "lat": -33.65,
+          "lon": 115.35
+        },
+        {
+          "lat": -33.33,
+          "lon": 115.65
+        },
+        {
+          "lat": -32.53,
+          "lon": 115.73
+        },
+        {
+          "lat": -31.96,
+          "lon": 115.856
+        },
+        {
+          "lat": -31.9403,
+          "lon": 115.9669
+        }
+      ]
+    },
+    {
+      "mode": "Plane",
+      "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "QR901",
+      "duration": 6.0
+    },
+    {
+      "mode": "Plane",
+      "vehicleId": "airliner",
+      "caption": "",
+      "flightNumber": "QR67",
+      "duration": 5.0
+    },
+    {
+      "mode": "Car",
+      "vehicleId": "car-suv",
+      "caption": "",
+      "duration": 3.5,
+      "pathSource": "Custom",
+      "pathInfo": "Illustrative waypoints",
+      "path": [
+        {
+          "lat": 50.05,
+          "lon": 8.57
+        },
+        {
+          "lat": 49.86,
+          "lon": 8.62
+        },
+        {
+          "lat": 49.3,
+          "lon": 8.65
+        },
+        {
+          "lat": 49.15,
+          "lon": 9.28
+        },
+        {
+          "lat": 48.85,
+          "lon": 9.17
+        },
+        {
+          "lat": 48.69,
+          "lon": 9.2
+        },
+        {
+          "lat": 48.4914,
+          "lon": 9.2043
+        }
+      ]
+    }
+  ],
+  "style": {
+    "stayDuration": 1.25,
+    "introDuration": 3,
+    "outroDuration": 3,
+    "followHeading": 0.14,
+    "lineColor": "#1F6FEB",
+    "showDistance": true
+  },
+  "export": {
+    "fileName": "Taipei",
+    "fps": 60
+  }
+}
