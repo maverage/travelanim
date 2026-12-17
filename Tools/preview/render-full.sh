@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Full 4K + 1080x1920 renders of the sample projects, one after another, with a
-# watchdog: a render that dies is restarted (up to 5 times) and resumes from
-# its finished 10-second chunks. One worker by default to keep memory low;
+# watchdog: a render that dies is restarted (up to 5 times) and picks up its
+# finished 10-second chunks; chunks it shares with the other project (the
+# common opening legs) are reused too. Two workers by default;
 # NAME=JOBS sets the workers for one project. A render container of the same
 # name that is already running is taken over (waited for), not replaced.
 # Logs go to Recordings/render-<name>.log.
@@ -18,7 +19,7 @@ mkdir -p Recordings
 
 for spec in "$@"; do
   n=${spec%%=*}
-  jobs=${JOBS:-1}
+  jobs=${JOBS:-2}
   [[ $spec == *=* ]] && jobs=${spec#*=}
   log=Recordings/render-$n.log
   container=travelanim-render-$n

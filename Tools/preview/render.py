@@ -16,7 +16,7 @@ lat/lon, else the centre of all stops), then returns to the opening view
 with the trails fading, so the last frame equals the first.
 
 Usage (inside the container, from the repository root):
-  render.py PROJECT.travel.json [--fps 24] [--jobs 6] [--out Recordings]
+  render.py PROJECT.travel.json [--fps 60] [--jobs 2] [--out Recordings]
             [--stills 12.5,80] [--start S --end S] [--offline]
             [--preset full|preview-landscape|preview-portrait]
 """
@@ -25,7 +25,6 @@ import hashlib
 import json
 import math
 import os
-import shutil
 import subprocess
 import sys
 import time
@@ -270,6 +269,8 @@ class Project:
 
     def __init__(self, path):
         project = json.load(open(path, encoding='utf8'))
+        self.json = project
+        self.fps = int((project.get('export') or {}).get('fps') or 60)
         self.name = Path(path).name.split('.')[0]
         self.stops = stops = project['stops']
         self.points = np.array([xyz(s) for s in stops])
@@ -325,7 +326,7 @@ class Project:
         self.line = hex_rgb(style.get('lineColor') or '#D7262B')
         # Outro: zoom out to the overview, hold, return to the opening view.
         self.end = self.arr[-1] + self.stay[-1]
-        self.out_a, self.out_hold, self.out_b = 8.0, 2.0, 6.0
+        self.out_a, self.out_hold, self.out_b = 8.0, 2.0, 6.6
         self.total = self.end + self.out_a + self.out_hold + self.out_b
         overview = style.get('overviewCenter')
         self.overview = xyz(overview) if overview else norm(self.points.mean(axis=0))
@@ -448,9 +449,15 @@ def state(P, t):
     b = a - P.out_a - P.out_hold
     if b < 0:
         return over
-    # Turn back first, then zoom in to the opening view.
-    back = blend_state(over, start, smooth(b / (P.out_b - 1.2)), smooth((b - 1.0) / (P.out_b - 1.0)))
+    # Turn back first, then zoom in to the opening view. The camera arrives
+    # OUT_REST seconds early and holds still, so the closing blend into the
+    # opening frame only fades in the panel and markers (no double image).
+    land = P.out_b - OUT_REST
+    back = blend_state(over, start, smooth(b / (land - 1.2)), smooth((b - 1.0) / (land - 1.0)))
     return dict(back, i=end['i'], u=1, p=1)
+
+
+OUT_REST = .8  # seconds the camera rests on the opening view before the loop point
 
 
 STEADY_STEP, STEADY_HOLD = .25, 6  # imagery must be wanted for 2 x 6 x 0.25 s to show
@@ -668,7 +675,7 @@ class Renderer:
         globe = im.copy()
         outro = t >= P.end
         # Trails stay while the globe turns back and fade during the final zoom in.
-        trails = 1 - smooth((t - P.end - P.out_a - P.out_hold - 2.5) / (P.out_b - 3.3)) if outro else 1
+        trails = 1 - smooth((t - P.end - P.out_a - P.out_hold - 2.5) / (P.out_b - OUT_REST - 2.7)) if outro else 1
         ahead = im.copy()
         upcoming = False
         # Thinner lines in wide shots, so the overview stays readable.
@@ -704,8 +711,9 @@ class Renderer:
             im = (globe * (1 - trails) + im * trails).astype(np.uint8)
         self.vehicle(im, v, t, project)
         outputs = self.overlay(im, v, t, project)
-        # The last second blends into the opening frame, so the video loops.
-        fade = smooth((t - P.total + 1.0) / 1.0)
+        # While the camera rests, the picture blends into the opening frame
+        # (same view, so only the panel and markers fade in): the video loops.
+        fade = smooth((t - P.total + OUT_REST) / OUT_REST)
         if fade > 0:
             if self.first is None:
                 self.first = self.frame(0)
@@ -891,13 +899,46 @@ def plan_tiles(P, frames, fps, chunks):
     return keys
 
 
+def chunk_key(P, a, b, fps, code):
+    """Content key of the frames a..b-1, so projects that share their opening
+    legs (or an earlier render of the same project) reuse each other's chunks.
+
+    Before the outro a frame only depends on the legs up to the one shown
+    (trails), the next stops (cards, titles) and a few style values; 2 s of
+    margin covers the steadied imagery weight. Chunks that reach the outro
+    depend on the whole project."""
+    t1 = b / fps + 2
+    if t1 < P.end - 1:
+        i = journey_state(P, t1)['i']
+        style = P.json.get('style') or {}
+        part = dict(legs=P.json['legs'][:i + 2], stops=P.json['stops'][:i + 3],
+                    style={k: style.get(k) for k in ('lineColor', 'showDistance')})
+    else:
+        part = dict(project=P.json)
+    blob = json.dumps(dict(part=part, a=a, b=b, fps=fps, sizes=SIZES, scale=S), sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(code + blob.encode()).hexdigest()[:32]
+
+
+def prune_chunks(folder, keep_days=7, max_bytes=8 << 30):
+    """Drop cached chunks not used for a week, then the least recently used ones above 8 GiB."""
+    files = sorted(folder.glob('*.mp4'), key=lambda p: p.stat().st_mtime)
+    for part in folder.glob('*.part'):
+        if time.time() - part.stat().st_mtime > 86400:
+            part.unlink(missing_ok=True)
+    total = sum(p.stat().st_size for p in files)
+    for p in files:
+        if time.time() - p.stat().st_mtime > keep_days * 86400 or total > max_bytes:
+            total -= p.stat().st_size
+            p.unlink(missing_ok=True)
+
+
 def worker(job):
-    a, b, fps, folder = job
+    a, b, fps, folder, key = job
     r = Renderer(STATE['P'], STATE['base'], STATE['distance'], STATE['cache'])
     writers = [subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', size,
                                  '-r', str(fps), '-i', '-', '-c:v', 'libx264', '-threads', '2', '-preset', 'veryfast',
                                  '-crf', '18', '-pix_fmt', 'yuv420p', '-f', 'mp4',
-                                 os.path.join(folder, '%s-%06d.mp4.part' % (size, a))],
+                                 os.path.join(folder, '%s-%s.mp4.part' % (key, size))],
                                 stdin=subprocess.PIPE) for size in SIZES]
     t0 = time.time()
     for n in range(a, b):
@@ -910,7 +951,7 @@ def worker(job):
         out.stdin.close()
         assert out.wait() == 0
     for size in SIZES:  # a segment only counts once it is complete
-        part = os.path.join(folder, '%s-%06d.mp4' % (size, a))
+        part = os.path.join(folder, '%s-%s.mp4' % (key, size))
         os.replace(part + '.part', part)
     return a, b
 
@@ -918,15 +959,15 @@ def worker(job):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('projects', nargs='+')
-    ap.add_argument('--fps', type=int, default=24)
-    ap.add_argument('--jobs', type=int, default=max(1, (os.cpu_count() or 2) - 2))
+    ap.add_argument('--fps', type=int, help='frames per second (default: the project\'s export.fps, else 60)')
+    ap.add_argument('--jobs', type=int, default=2, help='parallel workers (default 2)')
     ap.add_argument('--out', default='Recordings')
     ap.add_argument('--stills', help='comma-separated times in seconds: write JPEG stills only')
     ap.add_argument('--start', type=float, default=0)
     ap.add_argument('--end', type=float)
     ap.add_argument('--offline', action='store_true', help='fail instead of downloading missing tiles')
     ap.add_argument('--resume', action='store_true',
-                    help='keep finished chunks of an interrupted render with the same code, project and settings')
+                    help='accepted for compatibility: finished chunks are always reused when they match')
     ap.add_argument('--chunk', type=float, default=10, help='longest chunk in seconds (default 10)')
     ap.add_argument('--preset', choices=sorted(PRESETS), default='full',
                     help='output sizes and render scale (default: full = 3840x2160 and 1080x1920)')
@@ -956,44 +997,43 @@ def main():
                     cv.imwrite(str(name), img[:, :, ::-1], [cv.IMWRITE_JPEG_QUALITY, 92])
                     print(name, flush=True)
             continue
-        fps = args.fps
+        fps = args.fps or P.fps
         first = round(args.start * fps)
         last = round((args.end if args.end is not None else P.total) * fps)
-        per = min(max(24, round(args.chunk * fps)), max(24, -(-(last - first) // (args.jobs * 3))))
-        chunks = [(a, min(last, a + per)) for a in range(first, last, per)]
+        # Chunks sit on a fixed grid from frame 0, so other projects and later
+        # renders of the same project line up with them and can reuse them.
+        per = max(24, round(args.chunk * fps))
+        chunks = [(max(first, a), min(last, a + per)) for a in range(first // per * per, last, per)]
         started = time.time()
         keys = plan_tiles(P, range(first, last), fps, chunks)
-        print('%s: %d frames, %d imagery tiles needed' % (P.name, last - first, len(keys)), flush=True)
+        print('%s: %d frames at %d fps, %d imagery tiles needed' % (P.name, last - first, fps, len(keys)), flush=True)
         fetched = cache.prefetch(keys, lambda d, n: print('  downloaded %d / %d' % (d, n), flush=True))
         print('  %d tiles downloaded, %d unavailable' % (fetched - cache.missing, cache.missing), flush=True)
-        folder = CACHE / 'preview' / ('segments-' + P.name)
-        # Finished chunks are only reused when code, project and settings match.
-        layout = hashlib.sha256(Path(__file__).read_bytes() + Path(tiles.__file__).read_bytes()
-                                + Path(path).read_bytes() + repr((chunks, SIZES, scale, fps)).encode()).hexdigest()
-        stamp = folder / 'layout.txt'
-        if args.resume and stamp.exists() and stamp.read_text() == layout:
-            for part in folder.glob('*.part'):
-                part.unlink()
-            kept = sum(all((folder / ('%s-%06d.mp4' % (size, a))).exists() for size in SIZES) for a, _ in chunks)
-            print('  resuming: %d of %d chunks already done' % (kept, len(chunks)), flush=True)
-        else:
-            shutil.rmtree(folder, ignore_errors=True)
-            folder.mkdir(parents=True)
-            stamp.write_text(layout)
+        # Finished chunks live in one shared folder, named by their content key.
+        folder = CACHE / 'preview' / 'chunks'
+        folder.mkdir(parents=True, exist_ok=True)
+        prune_chunks(folder)
+        code = b''.join(Path(x).read_bytes() for x in (__file__, tiles.__file__, ROOT / 'Vehicles/vehicles.json',
+                                                        ROOT / 'Data/airports.tsv'))
+        names = {(a, b): chunk_key(P, a, b, fps, code) for a, b in chunks}
+
+        def finished(a, b):
+            return all((folder / ('%s-%s.mp4' % (names[a, b], size))).exists() for size in SIZES)
+
+        done = sum(finished(a, b) for a, b in chunks)
+        print('  reusing %d of %d chunks from earlier renders' % (done, len(chunks)), flush=True)
         STATE.update(P=P, base=base, distance=distance, cache=cache)
         # A worker that dies (e.g. killed for memory) breaks the pool instead of
         # hanging it; the missing chunks are then rendered again, up to 3 times.
-        done = sum(all((folder / ('%s-%06d.mp4' % (size, a))).exists() for size in SIZES) for a, _ in chunks)
         for attempt in range(3):
-            todo = [(a, b) for a, b in chunks
-                    if not all((folder / ('%s-%06d.mp4' % (size, a))).exists() for size in SIZES)]
+            todo = [(a, b) for a, b in chunks if not finished(a, b)]
             if not todo:
                 break
             if attempt:
                 print('  retrying %d chunk(s) after a worker failure' % len(todo), flush=True)
             try:
                 with ProcessPoolExecutor(args.jobs, mp_context=get_context('fork')) as pool:
-                    jobs = [pool.submit(worker, (a, b, fps, str(folder))) for a, b in todo]
+                    jobs = [pool.submit(worker, (a, b, fps, str(folder), names[a, b])) for a, b in todo]
                     for job in as_completed(jobs):
                         a, b = job.result()
                         done += 1
@@ -1001,17 +1041,19 @@ def main():
                                                                            time.time() - started), flush=True)
             except BrokenProcessPool as e:
                 print('  worker failed:', e, flush=True)
-        missing = [a for a, _ in chunks if not all((folder / ('%s-%06d.mp4' % (size, a))).exists() for size in SIZES)]
+        missing = [a for a, b in chunks if not finished(a, b)]
         if missing:
             sys.exit('%s: chunks starting at frames %s failed three times' % (P.name, missing))
         for size in SIZES:
-            listing = folder / ('%s.txt' % size)
-            listing.write_text(''.join("file '%s-%06d.mp4'\n" % (size, a) for a, _ in chunks))
+            listing = folder / ('%s-%s.txt' % (P.name, size))
+            for a, b in chunks:  # mark as used, for pruning
+                os.utime(folder / ('%s-%s.mp4' % (names[a, b], size)))
+            listing.write_text(''.join("file '%s-%s.mp4'\n" % (names[a, b], size) for a, b in chunks))
             target = out / ('%s-%s.mp4' % (P.name, size))
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(listing),
                             '-c', 'copy', '-movflags', '+faststart', str(target)], check=True)
+            listing.unlink()
             print('  wrote', target, flush=True)
-        shutil.rmtree(folder, ignore_errors=True)
 
 
 if __name__ == '__main__':

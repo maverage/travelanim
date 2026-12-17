@@ -224,13 +224,21 @@ Gotchas:
 
 ### Itinerary variants and arrival effects
 
-- Keep the two Ostfildern journeys as independent, editable version 1 projects under `Samples/`. Their first 35 legs match through the second airport metro ride. Changes to one file do not propagate to the other.
+- Keep the two Ostfildern journeys as independent, editable version 1 projects under `Samples/`. Their first 37 legs match through the second airport metro ride. Changes to one file do not propagate to the other.
 - Use illustrative custom tracks for surface legs. The Bangkok airport link runs directly to the Bangkok Downtown area and back. The Koh Chang stop uses [Mercure's published coordinates](https://all.accor.com/hotel/8463/index.en.shtml). The Mekong Delta marker is Mỹ Tho. A taxi connects Huế Airport to the downtown railway station. The train starts there and runs southeast over the Hải Vân Pass to Da Nang. Western Australia uses an inland drive out and a southern coast drive back.
 - Append Motorbike to the mode enum to preserve previous numeric values. Use the car routing profile for optional OSRM requests. The motorbike and rider are original geometry. The yellow Stadtbahn adapts the bundled Kenney tram. ICE, S-Bahn and metro are named train presets.
 - The optional stop boolean `fireworks` defaults to false. LabelOverlay derives the bursts from local Stay time, independent of label visibility. Sydney has a five-second stay and a 2027 subtitle. No wall clock or mutable random particle state is involved.
 
 ## 9. Status (keep this updated)
 
+- [x] 2026-12-17 (owner request): EK394 lands at Hanoi Airport (HAN); a bus runs to Hanoi Old Town, where the VIP Sleeper Bus to
+  Hà Giang starts. Australia: in Perth a bus goes to Fremantle Port (Rottnest ferry terminal), the ferry goes to Rottnest Island and
+  back, then a bus returns to Perth. Both samples export at 60 fps (`export.fps`, also the preview renderer's default) and render
+  with two workers. Preview outro: the camera reaches the opening view 0.8 s early and rests, and only then does the picture
+  blend into the first frame, so the loop no longer shows a double image. Preview chunks sit on a fixed 10 s grid in one shared
+  cache (`Cache/preview/chunks`, keyed by the content they depend on: code, settings and the legs up to the one shown), so a
+  render reuses chunks of the other sample's common opening (first 140 s at full size) and of earlier renders; the cache is pruned
+  after 7 days unused or above 8 GiB. Not yet in Unity.
 - [x] 2026-12-16 (owner request): samples stop at the Lũng Cú flag tower between Đồng Văn and Yên Minh; vehicle
   `recolor` palette repaints (white ICE, red S-Bahn) in Unity's VehicleLibrary and the preview; in the preview outro the zoom
   leads and the straight turn to the overview starts slowly, keeping the flight paths in view; route lines are hidden only where the globe blocks
